@@ -8,7 +8,11 @@
 - Chặn yêu cầu thay đổi dữ liệu từ Origin khác hoặc Sec-Fetch-Site=cross-site. Cookie xác thực vẫn bắt buộc.
 - Không cho nhúng trang trong iframe; nosniff, Referrer-Policy và CSP giới hạn frame/base/object. CSP hiện chưa hạn chế script vì UI dùng inline handlers; không coi đây là biện pháp XSS toàn diện.
 - Không cache API; không hiển thị X-Powered-By. Đường dẫn .env/.git/server/data trả 404.
-- Chatbot tiếp tục khóa ở backend. Chưa thêm quota hoặc rate limit theo yêu cầu hiện tại.
+- Chatbot bật/tắt bằng cấu hình server. Các guard giới hạn tốc độ và số yêu cầu đồng thời trong từng process; chưa có quota theo gói thanh toán hoặc bộ giới hạn dùng chung giữa nhiều server.
+
+## Báo cáo lỗ hổng
+
+Nếu GitHub hiển thị **Security → Report a vulnerability**, hãy gửi báo cáo riêng tại đó. Không đăng công khai khóa, dữ liệu người dùng hoặc chi tiết khai thác. Nếu chưa có kênh báo cáo riêng, chỉ mở issue đề nghị liên hệ bảo mật, không kèm chi tiết nhạy cảm. Chưa cam kết thời gian phản hồi hoặc chương trình thưởng lỗi.
 
 F12 luôn có thể xem JavaScript và dữ liệu được gửi tới trình duyệt. Người dùng có thể xem đáp án trong kho do họ sở hữu, thay đổi lựa chọn sau khi nhận phản hồi và sửa giao diện trên máy mình. Đây là nền tảng tự học, chưa phải hệ thống thi/xếp hạng chống gian lận. Không dùng điểm hiện tại để trao thưởng hoặc chứng nhận.
 
