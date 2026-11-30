@@ -1,0 +1,53 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {createImportTasks}=require('../server/quiz-ai/import-tasks');
+const {createProvider}=require('../server/quiz-ai/providers');
+const fixtures=require('./quiz-ai-answer-fixtures');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const text=(count,answer=false)=>Array.from({length:count},(_,i)=>`Question ${i+1}: Pick value ${i+1}.\nA. One B. Two C. Three D. Four${answer?'\nAnswer: A':''}`).join('\n');
+const reply=data=>({text:JSON.stringify({questions:data.questions.map(q=>({id:q.id,prompt:q.prompt,options:q.options,edits:[],warnings:[],answer:{index:q.task==='clean_only'||q.task==='repair_options'&&q.sourceIndex!==null?null:0,reason:'Mock explanation, never a confirmed answer.'}}))})});
+function provider(handler){return createProvider({name:'Mock',generate:async args=>handler?handler(JSON.parse(args.messages[1].content),args):reply(JSON.parse(args.messages[1].content))});}
+
+test('Smart import HTTP uses private background tasks, old imports, real DOCX/PDF and the existing library API',async t=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pro-quiz-smart-api-'));process.env.DATABASE_FILE=path.join(directory,'test.sqlite');process.env.GEMINI_API_KEY='';process.env.OPENAI_API_KEY='';
+  const app=require('./auth-client').loadAuthenticatedApp(),db=require('../server/database');app.locals.quizAIImports.dispose();let calls=0,fail=false,slow=false;
+  app.locals.quizAIImports=createImportTasks({provider:provider(async(data,{signal})=>{calls++;if(slow)await new Promise(resolve=>{const timer=setTimeout(resolve,1500);signal.addEventListener('abort',()=>{clearTimeout(timer);resolve();},{once:true});});return fail&&data.questions[0].id==='question-21'?{text:'invalid json'}:reply(data);})});
+  const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const base='http://127.0.0.1:'+server.address().port;
+  const a=await require('./auth-client').authenticatedFetch(base,'smart-a'),b=await require('./auth-client').authenticatedFetch(base,'smart-b');
+  t.after(async()=>{app.locals.quizAIImports.dispose();await new Promise(r=>server.close(r));db.close();const target=path.resolve(directory);if(path.dirname(target)===path.resolve(os.tmpdir())&&path.basename(target).startsWith('pro-quiz-smart-api-'))fs.rmSync(target,{recursive:true,force:true});});
+  async function request(route,body,method='POST',client=a){const res=await client(base+route,body===undefined?{method}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:res.status,data:res.status===204?null:await res.json()};}
+  async function upload(buffer,name='sample.txt',client=a){const form=new FormData();form.append('file',new Blob([buffer]),name);const response=await client(base+'/api/imports/smart',{method:'POST',body:form});return {status:response.status,data:await response.json()};}
+  async function finish(id){for(let i=0;i<300;i++){const response=await request('/api/imports/smart/'+id,undefined,'GET');if(!['reading','processing','cancelling'].includes(response.data.status))return response.data;await sleep(10);}throw Error('task timed out');}
+  async function result(id){return (await request('/api/imports/smart/'+id+'/result',undefined,'GET')).data;}
+  async function discard(id){assert.equal((await request('/api/imports/smart/'+id,undefined,'DELETE')).status,204);}
+  assert.equal((await fetch(base+'/api/imports/smart')).status,401);
+  const old=await request('/api/imports/preview',{text:'1. Pick a value.\nA. One B. Two C. Three D. Four\nAnswer: A'});assert.equal(old.status,200);assert.equal(old.data.questions.length,1);
+  const oldFile=new FormData();oldFile.append('file',new Blob([text(1,true)]),'old.txt');assert.equal((await a(base+'/api/imports/file',{method:'POST',body:oldFile})).status,200);
+  assert.equal((await upload('invalid','bad.exe')).status,415);
+  const formatted=await upload(await fixtures.mixedDocx(),'formatted.docx');assert.equal(formatted.status,202);
+  assert.equal((await upload(text(1),'blocked-during-docx-read.txt',b)).status,503,'existing upload guard counts the reader after the 202 response');
+  await finish(formatted.data.id);const formattedResult=await result(formatted.data.id);
+  assert.equal(formattedResult.questions.length,13);assert.equal(formattedResult.questions[0].draftAnswerIndex,null);assert.equal(formattedResult.questions[0].confirmed,false);assert.equal(formattedResult.questions[5].conflict,true);assert.equal(formattedResult.questions[5].draftAnswerIndex,null);assert.equal(formattedResult.questions[9].sourceAnswerIndex,1);assert.equal(formattedResult.questions[9].confirmed,false);
+  for(const [suffix,method] of [['','GET'],['/result','GET'],['/cancel','POST'],['/retry','POST'],['','DELETE']])assert.equal((await request('/api/imports/smart/'+formatted.data.id+suffix,method==='POST'?{}:undefined,method,b)).status,404);
+  assert.deepEqual((await request('/api/imports/smart',undefined,'GET',b)).data.tasks,[]);await discard(formatted.data.id);
+  for(const count of [300,501,1000]){const before=calls,job=await upload(text(count));assert.equal(job.status,202);const status=await finish(job.data.id);assert.equal(status.progress.totalQuestions,count);assert.equal(status.progress.aiProcessedQuestions,count);assert.equal(status.progress.percent,100);assert.equal((await result(job.data.id)).questions.length,count);assert.equal(calls-before,Math.ceil(count/20));await discard(job.data.id);}
+  const clear=await upload(await fixtures.docxBody(fixtures.question(1,{prompt:'Pick  a value.'})+fixtures.paragraph('Answer key')+fixtures.table([['Question','Answer'],['1','B']])),'table.docx');await finish(clear.data.id);const rows=(await result(clear.data.id)).questions;assert.equal(rows[0].sourceAnswerIndex,1);assert.equal(rows[0].confirmed,false);assert.equal(rows[0].sourceEligible,true);
+  const folder=(await request('/api/question-folders',{name:'Smart folder'})).data;
+  const savePayload={requestId:require('node:crypto').randomUUID(),newSet:{name:'Smart set',folderId:folder.id},questions:rows.map(q=>({...q,answerIndex:1,confirmed:true}))};
+  const [saved,replayed]=await Promise.all([request('/api/questions/import',savePayload),request('/api/questions/import',savePayload)]);assert.equal(replayed.status,201);assert.equal(replayed.data.imported[0].id,saved.data.imported[0].id);assert.equal(replayed.data.setId,saved.data.setId);
+  assert.equal((await request('/api/questions/import',{...savePayload,questions:savePayload.questions.map(q=>({...q,answerIndex:2}))})).status,409);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM import_receipts WHERE owner_id=?').get('smart-a')).count,1);
+  assert.equal(saved.status,201);assert.equal(saved.data.imported.length,1);assert.equal(saved.data.imported[0].answerStatus,'confirmed');assert.equal(saved.data.imported[0].importProvenance.kind,'source');assert.equal(saved.data.imported[0].importProvenance.fileName,'table.docx');const sets=(await request('/api/question-sets',undefined,'GET')).data;assert.ok(sets.some(s=>s.id===saved.data.setId&&s.folderId===folder.id));await discard(clear.data.id);
+  const missing=await upload('Question 1: Pick.\nA. One B. Two');await finish(missing.data.id);const incomplete=(await result(missing.data.id)).questions[0];assert.equal(incomplete.options[2],'');assert.equal(incomplete.aiSuggestionIndex,null);assert.equal(incomplete.confirmed,false);await discard(missing.data.id);
+  fail=true;const partial=await upload(text(60));assert.equal((await finish(partial.data.id)).status,'partial');const beforeRetry=calls;fail=false;assert.equal((await request('/api/imports/smart/'+partial.data.id+'/retry',{})).status,202);assert.equal((await finish(partial.data.id)).status,'completed');assert.equal(calls-beforeRetry,2);await discard(partial.data.id);
+  slow=true;const started=performance.now(),running=await upload(text(100));assert.equal(running.status,202);assert.ok(performance.now()-started<1200,'response does not wait for AI');assert.equal((await request('/api/imports/smart/'+running.data.id+'/cancel',{})).status,200);assert.equal((await finish(running.data.id)).status,'cancelled');const cancelledCalls=calls;await sleep(20);assert.equal(calls,cancelledCalls);slow=false;await discard(running.data.id);
+  const pdf=await upload(require('./document-fixtures').pdf(text(1,true)),'simple.pdf');await finish(pdf.data.id);assert.equal((await result(pdf.data.id)).questions.length,1);await discard(pdf.data.id);
+  const malicious=await upload('Question 1: <img src=x onerror=alert(1)>\nA. <script>window.pwned=true</script> B. Two C. Three D. Four\nAnswer: B');await finish(malicious.data.id);assert.ok((await result(malicious.data.id)).questions[0].prompt.includes('<img'));await discard(malicious.data.id);
+});
+
+test('Task expiry, count/byte limits, timeouts and restart release bounded state without database changes',async()=>{
+  let clock=0;const service=createImportTasks({provider:provider(),now:()=>clock,ttlMs:100,maxTasks:1,maxPerUser:1});
+  const first=service.start('a',{originalname:'test.txt',buffer:Buffer.from(text(1,true))});await first.done;assert.throws(()=>service.start('a',{originalname:'next.txt',buffer:Buffer.from(text(1))}),{code:'TASK_COUNT_LIMIT'});assert.ok(service.stats().bytes>0);clock=101;service.cleanup();assert.equal(service.stats().bytes,0);assert.throws(()=>service.get('a',first.id),{code:'TASK_NOT_FOUND'});service.dispose();
+  const low=createImportTasks({provider:provider(),maxTaskBytes:20});assert.throws(()=>low.start('a',{originalname:'x.txt',buffer:Buffer.from(text(1))}),{code:'TASK_MEMORY_LIMIT'});assert.equal(low.stats().tasks,0);low.dispose();
+  const old=createImportTasks({provider:provider()}),job=old.start('a',{originalname:'x.txt',buffer:Buffer.from(text(1,true))});await job.done;old.dispose();const fresh=createImportTasks({provider:provider()});assert.notEqual(fresh.list('a').instanceId,old.list('a').instanceId);assert.throws(()=>fresh.get('a',job.id),{code:'TASK_NOT_FOUND'});fresh.dispose();
+  let calls=0;const timed=createImportTasks({maxRunMs:10,provider:provider(async(data,{signal})=>{calls++;await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));return reply(data);})}),slow=timed.start('a',{originalname:'slow.txt',buffer:Buffer.from(text(100))});await slow.done;assert.equal(slow.status,'cancelled');assert.equal(slow.error,'TASK_TIMEOUT');const count=calls;await sleep(15);assert.equal(calls,count);timed.dispose();
+});

@@ -1,0 +1,32 @@
+[
+  {"id":"english-reading","labels":"lower","passage":"Read the following passage and answer the questions.\nA coastal town replaced diesel buses with electric buses. The change reduced noise.","questions":[
+    {"prompt":"Why was the fleet replaced (đội xe)?","options":["To reduce noise","To close schools","To remove roads","To increase diesel use"],"source":0},
+    {"prompt":"Which fuel did the older fleet use?","options":["Hydrogen","Diesel","Sunlight","Steam"],"marked":[1]},
+    {"prompt":"Which detail is not supplied by the passage?","options":["The town location","Fleet type","Noise change","Old fuel"],"marked":[]}
+  ]},
+  {"id":"mathematics","labels":"numeric","questions":[
+    {"prompt":"Compute \\(f'(x)\\) for \\(f(x)=x^2+3x\\).","options":["\\(2x+3\\)","\\(x+3\\)","\\(2x\\)","\\(3\\)"],"source":0},
+    {"prompt":"Evaluate \\(P(A\\mid B)\\) when the necessary data are absent (do not assume independence).","options":["0","1","1/2","Cannot determine"],"source":3},
+    {"prompt":"Prove that the sum of two even integers is even.","options":[],"kind":"open"}
+  ]},
+  {"id":"programming","labels":"upper","questions":[
+    {"prompt":"What does this C++ fragment print?\n```cpp\nint main(){ std::cout << (2+3); }\n```","options":["2","3","5","Compilation always fails"],"source":2},
+    {"prompt":"Select the value returned by this Python code.\n```python\ndef size():\n    return len([1, 2, 3])\n```","options":["0","2","3","None"],"source":2},
+    {"prompt":"Explain how this Python function handles an empty input.","options":[],"kind":"open"}
+  ]},
+  {"id":"partial-format","labels":"paren","property":"highlight","value":"cyan","questions":[
+    {"prompt":"Choose the transport using rails.","options":["Private car","Express train","City bicycle","Passenger plane"],"marked":[1]},
+    {"prompt":"Select the device that measures air pressure.","options":["Digital barometer","Room thermometer","Simple ruler","Wall clock"],"marked":[0]},
+    {"prompt":"Choose a renewable energy source.","options":["Bituminous coal","Natural gas","Solar energy","Crude oil"],"marked":[2]}
+  ]},
+  {"id":"answer-table","labels":"auto","questions":[
+    {"prompt":"Which protocol resolves domain names?","options":["DNS","SMTP","NTP","FTP"],"source":0},
+    {"prompt":"Which unit measures frequency?","options":["Pascal","Hertz","Kelvin","Joule"],"source":1},
+    {"prompt":"Which structure follows FIFO?","options":["Stack","Tree","Queue","Heap"],"source":2}
+  ],"table":true},
+  {"id":"mixed-marking","labels":"upper","property":"underline","questions":[
+    {"prompt":"Which number is prime?","options":["Twenty one","Twenty three","Twenty five","Twenty seven"],"marked":[1],"source":1},
+    {"prompt":"Choose a mammal.","options":["Blue whale","Sea turtle","Brown trout","Green frog"],"marked":[0]},
+    {"prompt":"Choose one item after checking the two markings.","options":["First signal","Second signal","Third signal","Fourth signal"],"marked":[0,2]}
+  ]}
+]

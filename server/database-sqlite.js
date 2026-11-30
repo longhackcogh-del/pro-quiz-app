@@ -101,4 +101,10 @@ db.exec(`CREATE TABLE IF NOT EXISTS feedback (
   content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 2000),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );`);
+if(!db.prepare('PRAGMA table_info(questions)').all().some(column=>column.name==='import_provenance'))db.exec('ALTER TABLE questions ADD COLUMN import_provenance TEXT');
+db.exec(`CREATE TABLE IF NOT EXISTS import_receipts (
+  owner_id TEXT NOT NULL REFERENCES users(id), request_id TEXT NOT NULL,
+  payload_hash TEXT NOT NULL, result TEXT,
+  PRIMARY KEY(owner_id,request_id)
+);`);
 module.exports = db;

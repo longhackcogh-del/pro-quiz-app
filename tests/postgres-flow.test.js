@@ -16,6 +16,7 @@ test('PostgreSQL: private accounts, import, sets, grading, wrong review, rollbac
  t.after(async()=>{
   await new Promise(resolve=>server.close(resolve));
   try { for(const owner of owners){
+   await db.prepare('DELETE FROM import_receipts WHERE owner_id=?').run(owner);
    await db.prepare('DELETE FROM feedback WHERE owner_id=?').run(owner);
    await db.prepare('DELETE FROM attempts WHERE owner_id=?').run(owner);
    await db.prepare('DELETE FROM questions WHERE owner_id=?').run(owner);
@@ -42,9 +43,14 @@ test('PostgreSQL: private accounts, import, sets, grading, wrong review, rollbac
  assert.equal((await request(a,'/api/attempts',{questionIds:[]})).status,400);
  const file=new FormData();file.append('file',new Blob([await docx('1. Test question\nA. One\nB. Two\nC. Three\nD. Four\nĐáp án: B')]),'prepared.docx');
  assert.equal((await a(base+'/api/imports/file',{method:'POST',body:file})).status,200);
- const imported=await request(a,'/api/questions/import',{questions:[{prompt:'Postgres test question',options:['One','Two','Three','Four'],answerIndex:1,confirmed:true}]});
+ const payload={requestId:randomUUID(),questions:[{id:'question-1',contentKind:'multiple_choice',sourceAnswerIndex:1,contextText:'Shared reading passage.',prompt:'Postgres test question',options:['One','Two','Three','Four'],answerIndex:1,confirmed:true}]};
+ const concurrentImports=await Promise.all([request(a,'/api/questions/import',payload),request(a,'/api/questions/import',payload)]);
+ const imported=concurrentImports[0];assert.equal(concurrentImports[1].status,201);assert.equal(concurrentImports[1].data.imported[0].id,imported.data.imported[0].id);
+ assert.equal((await request(a,'/api/questions/import',{...payload,questions:[{...payload.questions[0],answerIndex:2}]})).status,409);
  assert.equal(imported.status,201);
  const q=imported.data.imported[0];
+ assert.equal(q.importProvenance.kind,'source');assert.equal(q.importProvenance.contextText,'Shared reading passage.');
+ assert.equal((await request(a,'/api/questions/'+q.id)).data.importProvenance.sourceAnswerIndex,1);
  assert.equal(q.answerStatus,'confirmed');
  assert.equal((await request(b,'/api/questions/'+q.id)).status,404);
  assert.deepEqual((await request(b,'/api/questions')).data,[]);

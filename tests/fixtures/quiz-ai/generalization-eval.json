@@ -1,0 +1,32 @@
+[
+  {"id":"network-operating-systems","labels":"lower","questions":[
+    {"prompt":"Which layer routes packets between networks?","options":["Application","Network","Presentation","Session"],"source":1},
+    {"prompt":"Which scheduling policy allocates a fixed time quantum?","options":["Round robin","Shortest job first","First come first served","Nonpreemptive priority"],"source":0},
+    {"prompt":"Explain why mutual exclusion alone does not prevent every deadlock.","options":[],"kind":"open"}
+  ]},
+  {"id":"long-theory","labels":"paren","questions":[
+    {"prompt":"A replicated service receives concurrent writes during a network partition. Its contract requires every successful read to observe the latest completed write, and nodes may reject requests while isolated. Which property is prioritized by that contract?","options":["Availability for every node","Strong consistency","Zero latency","Unlimited throughput"],"source":1},
+    {"prompt":"A process repeatedly acquires the same resource while other eligible processes wait indefinitely. What term describes the waiting processes?","options":["Starvation","Paging","Compaction","Caching"],"marked":[]},
+    {"prompt":"Discuss a trade-off between write availability and consistency during a partition.","options":[],"kind":"open"}
+  ]},
+  {"id":"unseen-partial-colors","labels":"numeric","property":"color","value":"7F31C2","questions":[
+    {"prompt":"Choose the material that conducts electricity.","options":["Dry rubber","Pure copper","Window glass","Dry timber"],"marked":[1]},
+    {"prompt":"Select a unit of electric resistance.","options":["One ohm","One watt","One metre","One tesla"],"marked":[0]},
+    {"prompt":"Which phenomenon changes a wave direction at an interface?","options":["Uniform motion","Thermal expansion","Optical refraction","Static balance"],"marked":[2]}
+  ]},
+  {"id":"science-parentheses","labels":"auto","questions":[
+    {"prompt":"For an ideal gas at constant temperature (T = 300 K), which expression stays constant for a fixed amount?","options":["pV","p/V","p+V","p-V"],"source":0},
+    {"prompt":"Choose the balanced reaction \\(2H_2 + O_2 \\to 2H_2O\\).","options":["Ratio 1:1:1","Ratio 2:1:2","Ratio 1:2:2","Ratio 2:2:1"],"source":1},
+    {"prompt":"Derive the ideal-gas relation under the assumptions stated above.","options":[],"kind":"open"}
+  ],"table":true},
+  {"id":"formatting-is-not-answer","labels":"upper","property":"bold","questions":[
+    {"prompt":"Choose the word shown by the explicit answer key.","options":["Decorated term","Actual answer","Other term","Last term"],"marked":[0],"source":1,"decorative":true},
+    {"prompt":"Use the explicit answer rather than typographic emphasis.","options":["Decorated term","Other term","Actual answer","Last term"],"marked":[0],"source":2,"decorative":true},
+    {"prompt":"Which option is specified by the key below?","options":["Decorated term","Other term","Last term","Actual answer"],"marked":[0],"source":3,"decorative":true}
+  ]},
+  {"id":"new-reading-and-code","labels":"lower","passage":"Đọc đoạn văn sau và trả lời câu hỏi.\nA backup system stores one full copy on Sunday and only changes on other days.","questions":[
+    {"prompt":"Which day stores a full copy?","options":["Monday","Tuesday","Sunday","Friday"],"source":2},
+    {"prompt":"What does this expression evaluate to?\n```python\n(8 // 3, 8 % 3)\n```","options":["(2, 2)","(3, 1)","(2, 1)","(3, 2)"],"source":0},
+    {"prompt":"Describe how to restore the data if an incremental copy is missing.","options":[],"kind":"open"}
+  ]}
+]

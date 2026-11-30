@@ -123,6 +123,7 @@ function loginFeedback(message) {
   $('#login-feedback').hidden = !message;
 }
 function resetAccountData(accountId) {
+  if(typeof resetSmartImport==='function')resetSmartImport();
   resetPracticeInteraction();
   resetPracticePicker();
   resetAppDialog();

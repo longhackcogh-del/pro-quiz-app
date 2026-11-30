@@ -1,5 +1,5 @@
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 const express = require('express');
 const multer = require('multer');
 const {extractDocument}=require('./document-reader');
@@ -10,7 +10,8 @@ if (require.main === module) {
 const db = require('./database');
 const { parseQuizText } = require('./parser');
 const { validAnswer, suggestAnswers } = require('./ai-suggestions');
-const { generateGemini } = require('./gemini');
+const {importProvenance}=require('./quiz-ai/import-provenance');
+const {aiConfig,generateAI,getLastAIConnectionAt}=require('./ai-client');
 const { ownerId, requireAccount } = require('./ownership');
 
 const app = express();
@@ -38,6 +39,7 @@ app.use(express.static(publicDirectory, { index: false }));
 app.use('/vendor/katex',express.static(path.join(path.dirname(require.resolve('katex/package.json')),'dist')));
 app.get('/', (_req, res) => res.sendFile(path.join(publicDirectory, 'reference.html')));
 require('./feedback')(app,db);
+require('./quiz-ai/import-routes')(app,{upload,protectUpload,protectAI});
 function pdfChatbotUrl() {
   try {
     const url = new URL(process.env.CHATBOT_URL);
@@ -52,51 +54,6 @@ app.get('/pdf-chatbot', (_req, res) => {
   if (!url) return res.status(503).type('text').send('Trợ lý PDF chưa có địa chỉ riêng. Cấu hình CHATBOT_URL tới ứng dụng PDF đang chạy ở cổng khác rồi khởi động lại PRO QUIZ.');
   res.redirect(url);
 });
-
-function aiConfig() {
-  const nativeUrl = process.env.GEMINI_API_URL?.trim() || (process.env.OPENAI_API_URL?.includes(':generateContent') ? process.env.OPENAI_API_URL.trim() : '');
-  if (process.env.GEMINI_API_KEY?.trim() || nativeUrl) {
-    const key = process.env.GEMINI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim();
-    const model = process.env.GEMINI_MODEL?.trim() || nativeUrl.match(/\/models\/([^/:?]+):generateContent/)?.[1] || 'gemini-3.5-flash-lite';
-    if (key) return { provider: 'Gemini', key, model, url: nativeUrl || `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent` };
-    return null;
-  }
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (key) return { provider: 'OpenAI', key, model: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini' };
-  return null;
-}
-
-let lastAIConnectionAt = null;
-async function generateAI(messages, { jsonMode = false, maxTokens = 500 } = {}) {
-  if(messages.reduce((total,message)=>total+message.content.length,0)>120000)throw Object.assign(new Error('Nội dung gửi AI quá dài. Hãy chia nhỏ tài liệu hoặc bắt đầu lượt hỏi mới.'),{status:413});
-  const config = aiConfig();
-  if (!config) throw new Error('Chưa kết nối AI: hãy cấu hình GEMINI_API_KEY hoặc OPENAI_API_KEY trong .env rồi khởi động lại server.');
-  if (config.provider === 'Gemini') {
-    const text = await generateGemini(config, messages, { jsonMode, maxTokens });
-    lastAIConnectionAt = new Date().toISOString();
-    return text;
-  }
-  let response;
-  try {
-    response = await fetch(process.env.OPENAI_API_URL || 'https://api.openai.com/v1/chat/completions', { method: 'POST', signal: AbortSignal.timeout(60000), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.key}` }, body: JSON.stringify({ model: config.model, messages, ...(jsonMode && { response_format: { type: 'json_object' } }), max_completion_tokens: maxTokens, store: false }) });
-  } catch (error) {
-    // Do not return raw network/provider errors: they can contain request details.
-    throw new Error(error.name === 'TimeoutError' || error.name === 'AbortError' ? 'OpenAI quá thời gian phản hồi. Hãy thử lại.' : 'Không thể kết nối OpenAI. Kiểm tra mạng của backend rồi thử lại.');
-  }
-  if (!response.ok) {
-    const reasons = { 400: 'Kiểm tra OPENAI_MODEL và định dạng yêu cầu.', 401: 'OPENAI_API_KEY không hợp lệ.', 403: 'Khóa không có quyền truy cập model/project.', 404: 'Không tìm thấy model hoặc endpoint.', 429: 'Đã hết hạn mức hoặc bị giới hạn tần suất. Kiểm tra tài khoản OpenAI.' };
-    throw new Error(`OpenAI trả HTTP ${response.status}. ${reasons[response.status] || 'Dịch vụ chưa sẵn sàng. Hãy thử lại sau.'}`);
-  }
-  let data;
-  try { data = await response.json(); } catch { throw new Error('OpenAI trả phản hồi không hợp lệ. Hãy thử lại.'); }
-  const choice = data?.choices?.[0];
-  if (choice?.message?.refusal) throw new Error('OpenAI không thể xử lý nội dung này. Hãy kiểm tra lại đề.');
-  if (choice?.finish_reason === 'length') throw new Error('Phản hồi OpenAI bị cắt do giới hạn token. Hãy chia nhỏ đề hoặc chọn model phù hợp.');
-  const text = typeof choice?.message?.content === 'string' ? choice.message.content.trim() : '';
-  if (!text) throw new Error('OpenAI trả nội dung rỗng. Hãy kiểm tra model và thử lại.');
-  lastAIConnectionAt = new Date().toISOString();
-  return text;
-}
 
 function json(value, fallback) {
   try { return JSON.parse(value); } catch { return fallback; }
@@ -117,7 +74,8 @@ function mapQuestion(row, options = []) {
     answerStatus: row.answer_status,
     answerSource: row.answer_source,
     aiSuggestionIndex: row.ai_suggestion_index,
-    aiSuggestionReason: row.ai_suggestion_reason
+    aiSuggestionReason: row.ai_suggestion_reason,
+    ...(row.import_provenance&&{importProvenance:json(row.import_provenance,null)})
   };
 }
 
@@ -204,7 +162,7 @@ app.get('/api/dashboard', async (_req, res) => {
   res.json({ ...(await getStats()), completedAttempts: completed.length, accuracy: total ? Math.round(correct * 100 / total) : null, recent });
 });
 app.get('/api/ai/status', (_req, res) => {
-  const config = aiConfig();
+  const config = aiConfig(),lastAIConnectionAt=getLastAIConnectionAt();
   res.json({ configured: Boolean(config), teacherEnabled: process.env.QUIZ_TEACHER_ENABLED === 'true', provider: config?.provider || 'AI', model: config?.model || null, connectionVerified: Boolean(config && lastAIConnectionAt), lastSuccessfulRequestAt: config ? lastAIConnectionAt : null });
 });
 
@@ -259,6 +217,8 @@ app.post('/api/imports/ai-preview', protectAI(async (req, res) => {
 }));
 
 app.post('/api/questions/import', async (req, res) => {
+  const requestId=req.body.requestId;
+  if(requestId!==undefined&&(typeof requestId!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(requestId)))return res.status(400).json({error:'Mã lần lưu không hợp lệ.'});
   let setId=req.body.setId??null;
   const newSet=req.body.newSet;
   if(newSet!==undefined&&(!newSet||typeof newSet.name!=='string'||!newSet.name.trim()||newSet.name.trim().length>100||setId!==null||(newSet.folderId!==null&&(!Number.isSafeInteger(newSet.folderId)||newSet.folderId<1))))return res.status(400).json({error:'Tên bộ mới hoặc thư mục không hợp lệ.'});
@@ -283,24 +243,34 @@ app.post('/api/questions/import', async (req, res) => {
     const sourceText = typeof question.sourceText === 'string' && question.sourceText.trim() ? question.sourceText.trim() : prompt;
     const suggestionIndex = validAnswer(question.aiSuggestionIndex) ? question.aiSuggestionIndex : null;
     const suggestionReason = typeof question.aiSuggestionReason === 'string' ? question.aiSuggestionReason.trim().slice(0, 6000) : null;
-    validated.push({ prompt, options, answerIndex, answerStatus, answerSource, sourceText, suggestionIndex, suggestionReason });
+    validated.push({ prompt, options, answerIndex, answerStatus, answerSource, sourceText, suggestionIndex, suggestionReason,provenance:importProvenance(question) });
   }
   if (!validated.length) return res.status(400).json({ error: 'Không có câu hợp lệ để lưu.' });
+  const payloadHash=requestId?createHash('sha256').update(JSON.stringify({validated,setId,newSet})).digest('hex'):null;
   const saved=await db.transaction(async () => {
+    if(requestId){
+      await db.prepare('INSERT INTO import_receipts (owner_id,request_id,payload_hash) VALUES (?,?,?) ON CONFLICT (owner_id,request_id) DO NOTHING').run(ownerId(),requestId,payloadHash);
+      const receipt=await db.prepare('SELECT payload_hash,result FROM import_receipts WHERE owner_id=? AND request_id=?').get(ownerId(),requestId);
+      if(receipt.payload_hash!==payloadHash)throw Object.assign(Error('Mã lần lưu đã dùng cho nội dung khác. Hãy kiểm tra lần lưu trước.'),{status:409,code:'IMPORT_RECEIPT_MISMATCH'});
+      if(receipt.result)return {replay:JSON.parse(receipt.result)};
+    }
     if(newSet){
-      if(newSet.folderId!==null&&!await db.prepare('SELECT id FROM question_folders WHERE id=? AND owner_id=?').get(newSet.folderId,ownerId()))return false;
+      if(newSet.folderId!==null&&!await db.prepare('SELECT id FROM question_folders WHERE id=? AND owner_id=?').get(newSet.folderId,ownerId()))throw Object.assign(Error('Thư mục đích không tồn tại.'),{status:404,code:'IMPORT_DESTINATION_INVALID'});
       const created=await db.prepare('INSERT INTO question_sets (owner_id,name,folder_id) VALUES (?,?,?)').run(ownerId(),newSet.name.trim(),newSet.folderId);
       setId=Number(created.lastInsertRowid);
     }
-    if(setId!==null&&!await db.prepare('SELECT id FROM question_sets WHERE id=? AND owner_id=?').get(setId,ownerId()))return false;
+    if(setId!==null&&!await db.prepare('SELECT id FROM question_sets WHERE id=? AND owner_id=?').get(setId,ownerId()))throw Object.assign(Error('Bộ đích không tồn tại hoặc không thuộc tài khoản của bạn.'),{status:404,code:'IMPORT_DESTINATION_INVALID'});
     for (let offset=0;offset<validated.length;offset+=500) {
       const chunk=validated.slice(offset,offset+500);
-      const ids=(await db.prepare('INSERT INTO questions (prompt,source_text,answer_index,answer_status,answer_source,ai_suggestion_index,ai_suggestion_reason,owner_id,set_id) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?,?,?)').join(',')+' RETURNING id').all(...chunk.flatMap(question=>[question.prompt,question.sourceText,question.answerIndex,question.answerStatus,question.answerSource,question.suggestionIndex,question.suggestionReason,ownerId(),setId]))).map(row=>row.id).sort((a,b)=>a-b);
+      const ids=(await db.prepare('INSERT INTO questions (prompt,source_text,answer_index,answer_status,answer_source,ai_suggestion_index,ai_suggestion_reason,owner_id,set_id,import_provenance) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?,?,?,?)').join(',')+' RETURNING id').all(...chunk.flatMap(question=>[question.prompt,question.sourceText,question.answerIndex,question.answerStatus,question.answerSource,question.suggestionIndex,question.suggestionReason,ownerId(),setId,question.provenance]))).map(row=>row.id).sort((a,b)=>a-b);
       await db.prepare('INSERT INTO options (question_id,option_index,text) VALUES '+chunk.flatMap(()=>Array(4).fill('(?,?,?)')).join(',')).run(...chunk.flatMap((question,index)=>question.options.flatMap((text,optionIndex)=>[ids[index],optionIndex,text])));
-      chunk.forEach((question,index)=>imported.push(mapQuestion({id:ids[index],prompt:question.prompt,source_text:question.sourceText,set_id:setId,answer_index:question.answerIndex,answer_status:question.answerStatus,answer_source:question.answerSource,ai_suggestion_index:question.suggestionIndex,ai_suggestion_reason:question.suggestionReason},question.options)));
+      chunk.forEach((question,index)=>imported.push(mapQuestion({id:ids[index],prompt:question.prompt,source_text:question.sourceText,set_id:setId,answer_index:question.answerIndex,answer_status:question.answerStatus,answer_source:question.answerSource,ai_suggestion_index:question.suggestionIndex,ai_suggestion_reason:question.suggestionReason,import_provenance:question.provenance},question.options)));
     }
+    if(requestId)await db.prepare('UPDATE import_receipts SET result=? WHERE owner_id=? AND request_id=?').run(JSON.stringify({ids:imported.map(q=>q.id),setId}),ownerId(),requestId);
     return true;
-  });
+  }).catch(error=>{if(['IMPORT_RECEIPT_MISMATCH','IMPORT_DESTINATION_INVALID'].includes(error.code)){res.status(error.status).json({error:error.message});return null;}throw error;});
+  if(saved===null)return;
+  if(saved.replay)return res.status(201).json({imported:await getQuestions(saved.replay.ids),setId:saved.replay.setId,replayed:true});
   if(!saved)return res.status(404).json({error:'Bộ đích không tồn tại hoặc không thuộc tài khoản của bạn. Nội dung xem trước chưa được lưu.'});
   res.status(201).json({ ...parsed, imported,setId });
 });

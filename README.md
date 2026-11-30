@@ -12,6 +12,7 @@
 - Kho câu hỏi riêng: tạo/đổi tên/xóa bộ, chuyển câu hỏi và luyện tập từng bộ.
 - Thư mục riêng theo môn/chủ đề chứa nhiều bộ câu hỏi; giao diện thẻ, chuyển bộ vào/ra thư mục. Xóa thư mục giữ lại các bộ và câu hỏi. Bộ cũ mặc định nằm ngoài thư mục; hỗ trợ một tầng thư mục → bộ → câu hỏi.
 - Nhập TXT, DOCX, PDF có lớp văn bản; xem trước và chỉnh sửa trước khi lưu.
+- Nhập tài liệu thông minh bằng QuizAI: đọc đáp án nguồn, giữ bằng chứng định dạng, làm sạch nội dung khi cần và nhờ Gemini đề xuất đáp án còn thiếu. Xử lý theo lô, giữ đủ câu qua các trang; tự điền và chọn checkbox nhưng chỉ xác nhận khi người dùng nhấn xác nhận. Hỗ trợ xác nhận tất cả, lưu chống trùng khi thử lại và mở luyện tập sau khi lưu thành công. [Chi tiết module](server/quiz-ai/README.md).
 - Luồng nhập đề ba bước: chọn/tạo thư mục và đặt tên bộ → tải file hoặc dán đề → kiểm tra rồi lưu/luyện ngay. Bộ mới và câu hỏi được tạo cùng transaction, hủy bản nháp không tạo bộ rỗng. “Thêm câu hỏi vào bộ” chọn sẵn bộ hiện tại; thư viện chỉ mở bảng chi tiết khi chọn bộ hoặc Chưa phân loại.
 - Bản xem trước lọc câu cần kiểm tra mà vẫn giữ đủ câu qua các trang. Khối không đọc được phải sửa hoặc xác nhận bỏ qua. Kiểm tra câu trùng theo nội dung và bốn lựa chọn (chuẩn hóa Unicode và khoảng trắng đầu/cuối), cho giữ hoặc bỏ có xác nhận; không so khớp ngữ nghĩa và không ghi đè câu cũ. Tích các thẻ bộ để chọn bài luyện tổng hợp mà không phải di chuyển câu hỏi.
 - Chọn bộ đích trước khi nhập: lưu toàn bộ đề trong một transaction, mở đúng bộ sau khi lưu; luyện ngay chỉ dùng các câu vừa nhập đã xác nhận. “Chọn trang này” chọn trang hiện tại, “Chọn tất cả kết quả” chọn qua mọi trang. Di chuyển câu hỏi phải xác nhận việc rời bộ nguồn; chuyển về cùng bộ trả số thay đổi bằng 0, không báo thành công giả.
@@ -20,7 +21,7 @@
 - Tạo/đổi tên, xác nhận đáp án, xóa và reset sử dụng hộp thoại đồng bộ trong web; thông báo thành công/lỗi dạng toast thay cho popup mặc định của trình duyệt.
 - Âm thao tác và âm đúng/sai bằng Web Audio; nút 🔊/🔇 lưu tùy chọn trên trình duyệt. Chỉ phát kết quả sau xác nhận server, không phát khi tải trang hoặc mất mạng.
 - Hai hướng dẫn dùng Gemini bên ngoài để chuẩn hóa câu hỏi hoặc tạo đề theo chương giáo trình.
-- Giáo viên AI dạng bong bóng, hiện **tạm khóa**. API key chỉ dùng ở backend.
+- Giáo viên AI dạng bong bóng, bật/tắt bằng cấu hình server. API key chỉ dùng ở backend.
 
 ## Công nghệ
 
@@ -91,6 +92,7 @@ server/schema-postgres.sql  Schema PostgreSQL
 scripts/                   Chuyển dữ liệu SQLite sang PostgreSQL
 server/parser.js           Tách câu hỏi A–D và đáp án
 server/gemini.js           Gọi Gemini từ backend
+server/quiz-ai/            Reader, đáp án nguồn, AI, chia lô và tác vụ nhập thông minh
 tests/                     API và browser integration tests
 ```
 

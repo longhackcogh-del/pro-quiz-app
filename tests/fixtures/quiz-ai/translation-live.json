@@ -1,0 +1,68 @@
+{
+  "sourceText": "The government is offering attractive( hấp dẫn ) ............... to encourage(khuyen kich) foreign investment.\n\nA. value added tax ( thuế gia tăng )\nB. tax incentives ( ưu đãi thuế)\nC. labour force\nD. income tax ( thuế thu nhập )",
+  "response": {
+    "questions": [
+      {
+        "id": "question-1",
+        "prompt": "The government is offering attractive ............... to encourage foreign investment.",
+        "options": [
+          "value added tax",
+          "tax incentives",
+          "labour force",
+          "income tax"
+        ],
+        "edits": [
+          {
+            "field": "prompt",
+            "kind": "translation_removal",
+            "reason": "Loại bỏ các bản dịch tiếng Việt phụ trong dấu ngoặc",
+            "evidenceQuotes": [
+              "( hấp dẫn )",
+              "(khuyen kich)"
+            ]
+          },
+          {
+            "field": "options.0",
+            "kind": "translation_removal",
+            "reason": "Loại bỏ bản dịch tiếng Việt phụ trong dấu ngoặc",
+            "evidenceQuotes": [
+              "( thuế gia tăng )"
+            ]
+          },
+          {
+            "field": "options.1",
+            "kind": "translation_removal",
+            "reason": "Loại bỏ bản dịch tiếng Việt phụ trong dấu ngoặc",
+            "evidenceQuotes": [
+              "( ưu đãi thuế)"
+            ]
+          },
+          {
+            "field": "options.3",
+            "kind": "translation_removal",
+            "reason": "Loại bỏ bản dịch tiếng Việt phụ trong dấu ngoặc",
+            "evidenceQuotes": [
+              "( thuế thu nhập )"
+            ]
+          }
+        ],
+        "warnings": [],
+        "answer": {
+          "index": 1,
+          "reason": "Chính phủ thường đưa ra các ưu đãi thuế (tax incentives) để thu hút đầu tư nước ngoài."
+        }
+      }
+    ]
+  },
+  "observed": {
+    "provider": "Gemini",
+    "model": "gemini-3.5-flash-lite",
+    "httpStatus": 200,
+    "finishReason": "STOP",
+    "usage": {
+      "inputTokens": 766,
+      "outputTokens": 227,
+      "totalTokens": 993
+    }
+  }
+}

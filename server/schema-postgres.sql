@@ -30,4 +30,10 @@ CREATE TABLE IF NOT EXISTS feedback (
  author_name TEXT NOT NULL, content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 2000),
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE questions ADD COLUMN IF NOT EXISTS import_provenance TEXT;
+CREATE TABLE IF NOT EXISTS import_receipts (
+ owner_id TEXT NOT NULL REFERENCES users(id), request_id TEXT NOT NULL,
+ payload_hash TEXT NOT NULL, result TEXT,
+ PRIMARY KEY(owner_id,request_id)
+);
 COMMIT;

@@ -1,0 +1,5 @@
+{
+  "file": "generalization-eval.json",
+  "sha256": "e89a1bcfd1b37dc2c423d0b452d18960ce317e579fc1f39e139f1b197fc13ed4",
+  "policy": "Frozen before first evaluation run; do not tune rules to evaluation answers."
+}

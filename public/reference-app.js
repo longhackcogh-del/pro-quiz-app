@@ -68,6 +68,7 @@ function changeImportPreviewPage(page) {
   } catch (error) { showError(error); }
 }
 function renderImportPreview(data, page = 1) {
+  if(state.smartReview)return renderSmartImportReview(data,page);
   state.pending = data.questions || [];
   const review=state.pending.map((question,index)=>({question,index})).filter(({question})=>importReviewFilter!=='review'||!(question.confirmed===true||question.answerStatus==='confirmed'));
   const pages=Math.max(1,Math.ceil(review.length/25));
@@ -109,6 +110,7 @@ function renderImportPreview(data, page = 1) {
   });
 }
 function collectPreview() {
+  if(state.smartReview)return collectSmartPreview();
   const edits=new Map();
   document.querySelectorAll('#import-preview [data-preview-index]').forEach(row => {
     const index=Number(row.dataset.previewIndex);
@@ -116,8 +118,9 @@ function collectPreview() {
     const confirmed = row.querySelector('[data-confirm]').checked && answer !== '';
     const prompt = row.querySelector('[data-prompt]').value.trim();
     const options = [...row.querySelectorAll('[data-option]')].map((input) => input.value.trim());
-    if (!prompt || options.some((option) => !option)) throw new Error(`Câu ${index + 1} cần nội dung và đủ bốn lựa chọn. Bản xem trước được giữ lại.`);
+    if (!state.smartReview && (!prompt || options.some((option) => !option))) throw new Error(`Câu ${index + 1} cần nội dung và đủ bốn lựa chọn. Bản xem trước được giữ lại.`);
     edits.set(index, {
+      ...(state.smartReview?state.pending[index]:{}),
       draftAnswerIndex: answer === '' ? null : Number(answer),
       id: state.pending[index].id,
       prompt,
@@ -134,6 +137,7 @@ function collectPreview() {
   return state.pending.map((question,index)=>edits.get(index)||{...question,confirmed:question.confirmed===true||question.answerStatus==='confirmed'});
 }
 async function saveImportPreview(start = false) {
+  if(state.smartReview)return saveSmartImport(start);
   if (state.importBusy) return;
   let destination;try{destination=importDestination();}catch(error){showImportStep(1);throw error;}let setId=destination.setId??null;
   if(state.importInvalid.length&&!$('#import-skip-invalid')?.checked)throw Error('Có khối chưa đọc được. Hãy sửa tài liệu hoặc tích đồng ý bỏ qua khối lỗi trước khi lưu.');
@@ -172,8 +176,9 @@ async function saveImportPreview(start = false) {
     throw error;
   } finally { setImportBusy(false); }
 }
-function cancelImportPreview() { if (state.importBusy) return; state.pending = []; state.importText = null; $('#import-preview').hidden = true;importReviewFilter='all';showImportStep(2); }
+function cancelImportPreview() { if (state.importBusy) return; state.smartReview=false; state.pending = []; state.importText = null; $('#import-preview').hidden = true;importReviewFilter='all';showImportStep(2); }
 async function analyzePreviewAnswers() {
+  if(state.smartReview)return suggestSmartAnswers();
   if (state.importBusy || !state.pending.length) return;
   const questions = collectPreview();
   setImportBusy(true);

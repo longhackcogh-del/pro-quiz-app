@@ -1,0 +1,2235 @@
+{
+  "sha256": "221e1be15d6d1ac12bf2380f0f2fbf3947b7cc6bd73885d6142938aca60d6de7",
+  "note": "Formatting metadata only; expected indices describe the consistent source marking, not independently verified correct answers.",
+  "expectedPatternIndices": {
+    "question-1": 1,
+    "question-2": 2,
+    "question-3": 0,
+    "question-4": 3,
+    "question-5": 3,
+    "question-6": 3,
+    "question-7": 1,
+    "question-8": 0,
+    "question-9": 3,
+    "question-10": 2,
+    "question-11": 0,
+    "question-12": 3,
+    "question-13": 0,
+    "question-14": 0,
+    "question-15": 1,
+    "question-16": 3,
+    "question-17": 1,
+    "question-18": 3,
+    "question-19": 2,
+    "question-20": 0,
+    "question-21": 1,
+    "question-22": 2,
+    "question-23": 0,
+    "question-24": 2,
+    "question-25": 3
+  },
+  "questions": [
+    {
+      "id": "question-1",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.5416666666666666,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-2",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.5714285714285714,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-3",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.41379310344827586,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-4",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.5333333333333333,
+            "format": "EE0000"
+          },
+          {
+            "index": 2,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.4,
+            "format": "EE0000"
+          },
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-5",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-6",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-7",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.46153846153846156,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-8",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.8888888888888888,
+            "format": "YELLOW"
+          },
+          {
+            "index": 3,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "EE0000"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-9",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.5161290322580645,
+            "format": "EE0000"
+          },
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-10",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-11",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-12",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.5,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-13",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-14",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.36,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-15",
+      "scopeId": "root/section-29",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-16",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-17",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-18",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.47619047619047616,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-19",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-20",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-21",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-22",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-23",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.5,
+            "format": "EE0000"
+          },
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 0.5,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-24",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-25",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-26",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-27",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-28",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-29",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-30",
+      "scopeId": "root/section-3723",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-31",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-32",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-33",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-34",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-35",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-36",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-37",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-38",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-39",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-40",
+      "scopeId": "root/section-7176",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "repeated_pattern",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-41",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.5,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-42",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.5555555555555556,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-43",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.045454545454545456,
+            "format": "YELLOW"
+          },
+          {
+            "index": 3,
+            "type": "format_bold",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.7796610169491526,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_underline",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.0847457627118644,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_italic",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.6440677966101694,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.0847457627118644,
+            "format": "0563C1"
+          },
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.22033898305084745,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-44",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "question-45",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.14285714285714285,
+            "format": "YELLOW"
+          },
+          {
+            "index": 1,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "question-46",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 2,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          },
+          {
+            "index": 3,
+            "type": "format_bold",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.6133333333333333,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_underline",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.06666666666666667,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_italic",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.6133333333333333,
+            "format": true
+          },
+          {
+            "index": 3,
+            "type": "format_color",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 0.06666666666666667,
+            "format": "0563C1"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": true,
+        "conflict": false,
+        "inferredIndices": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-47",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-48",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 3,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "question-49",
+      "scopeId": "root/section-11679",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [
+          {
+            "index": 0,
+            "type": "format_highlight",
+            "strength": "formatting",
+            "confidence": "local_signal",
+            "coverage": 1,
+            "format": "YELLOW"
+          }
+        ],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "question-50",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-51",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-52",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-53",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-54",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-55",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-56",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-57",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-58",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-59",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-60",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-61",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-62",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-63",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    },
+    {
+      "id": "question-64",
+      "scopeId": "root/section-13692",
+      "sourceText": "",
+      "sourceAnswers": [],
+      "sourceRange": {
+        "start": 0,
+        "end": 0
+      },
+      "options": [
+        "Choice one",
+        "Choice two",
+        "Choice three",
+        "Choice four"
+      ],
+      "answerSource": "not_provided",
+      "answerEvidence": {
+        "items": [],
+        "resolvedIndex": null,
+        "ambiguous": false,
+        "conflict": false,
+        "inferredIndices": []
+      }
+    }
+  ]
+}

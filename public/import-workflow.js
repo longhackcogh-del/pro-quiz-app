@@ -6,6 +6,7 @@ function showImportStep(step){
   $('#import-preview').hidden=step!==3||!$('#import-preview').innerHTML;
   document.querySelectorAll('[data-import-step]').forEach(button=>{button.classList.toggle('primary',Number(button.dataset.importStep)===step);if(Number(button.dataset.importStep)===step)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
   if(step!==3)updateImportSummary();
+  if(typeof syncSmartImportStep==='function')syncSmartImportStep();
 }
 function renderImportFolders(){
   const select=$('#import-folder-target'),value=state.importFolderId==null?'none':String(state.importFolderId);

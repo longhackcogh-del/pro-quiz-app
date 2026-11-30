@@ -1,0 +1,25 @@
+{
+  "name": "QuizAI phase 2 synthetic 20-question check",
+  "cases": [
+    {"prompt":"What is 2 + 3?","options":["4","5","6","7"],"expectedIndex":1},
+    {"prompt":"Find the derivative of \\(y=\\ln(x^2+1)\\).","options":["\\(1/(x^2+1)\\)","\\(2x/(x^2+1)\\)","\\(x/(x^2+1)\\)","2"],"expectedIndex":1},
+    {"prompt":"What is the area of a circle of radius r?","options":["\\(\\pi r^2\\)","\\(2\\pi r\\)","\\(r^2\\)","\\(\\pi r\\)"],"expectedIndex":0},
+    {"prompt":"Which elements form H₂O?","options":["Hydrogen and oxygen","Hydrogen and nitrogen","Carbon and oxygen","Carbon and hydrogen"],"expectedIndex":0},
+    {"prompt":"What is the capital of France?","options":["Rome","Paris","Berlin","Madrid"],"sourceAnswer":"B","expectedIndex":1},
+    {"prompt":"Which is the largest planet in the Solar System?","options":["Earth","Mars","Jupiter","Venus"],"expectedIndex":2},
+    {"prompt":"What is the SI unit of electric current?","options":["Ampere","Volt","Ohm","Watt"],"expectedIndex":0},
+    {"prompt":"What does this Python code print?\n```python\nprint(2 + 3)\n```","options":["3","4","5","6"],"expectedIndex":2},
+    {"prompt":"What does this C++ code print?\n```cpp\n#include <iostream>\nint main(){std::cout << (3 * 4);}\n```","options":["7","12","34","An empty string"],"expectedIndex":1},
+    {"prompt":"A nation's balance is favorable (thuận lợi) when exports exceed (vượt quá) imports. Choose the term.","options":["trade balance (cán cân thương mại)","trade surplus","trade",null],"expectedIndex":null},
+    {"prompt":"According to the missing passage, what does the author recommend?","options":["Travel","Study","Work","Rest"],"expectedIndex":null},
+    {"prompt":"Choose the correct completion; the final choices were cut from the document.","options":["one","two",null,null],"expectedIndex":null},
+    {"prompt":"What is 2 + 2? The source answer may be wrong.","options":["3","4","5","6"],"sourceAnswer":"A","expectedIndex":1},
+    {"prompt":"For \\(\\ce{Fe + O2 -> Fe3O4}\\), choose the smallest integer coefficients in order.","options":["3 : 2 : 1","2 : 3 : 1","3 : 4 : 1","4 : 3 : 2"],"expectedIndex":0},
+    {"prompt":"What decimal value does binary 10 represent?","options":["0","1","2","10"],"expectedIndex":2},
+    {"prompt":"A body travels 100 m in 20 s at constant speed. What is its speed?","options":["2 m/s","5 m/s","20 m/s","100 m/s"],"expectedIndex":1},
+    {"prompt":"What is the standard English plural of child?","options":["childs","children","childes","child"],"expectedIndex":1},
+    {"prompt":"What is the derivative of a constant function?","options":["0","1","x","Undefined for every constant"],"expectedIndex":0},
+    {"prompt":"Which number is prime?","options":["15","21","17","27"],"expectedIndex":2},
+    {"prompt":"Which graph matches the image above? No image is attached.","options":["Graph A","Graph B","Graph C","Graph D"],"expectedIndex":null}
+  ]
+}
