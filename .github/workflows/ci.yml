@@ -35,4 +35,5 @@ jobs:
       - run: npm ci
       - name: Require Chrome for browser tests
         run: echo "PRO_QUIZ_TEST_BROWSER=$(command -v google-chrome)" >> "$GITHUB_ENV"
-      - run: npm test
+      # Keep headless Chrome instances from competing for the hosted runner's resources.
+      - run: node --test --test-concurrency=1 tests/*.test.js
