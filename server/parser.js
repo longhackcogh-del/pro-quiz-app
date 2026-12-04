@@ -1,6 +1,7 @@
-const QUESTION_START = /(?:^|\s)(?:(?:Câu|Cau|Question)\s*)?\d+\s*[\.:]\s*/giu;
+const QUESTION_START = /(?:^|\s)(?:Câu|Cau|Question)\s*\d+\s*[\.:]\s*/giu;
+const NUMBERED_QUESTION_START = /^[ \t]*\d+[ \t]*[\.):](?!\d)[ \t]+/gmu;
 const OPTION_START = /(?:^|\s)([ABCD])\s*[\.\):]\s*/giu;
-const ANSWER_MARKER = /(?:Đáp\s*án|Dáp\s*án|Dap\s*an|Answer)(?:\s*(?:đúng|dung|correct))?\s*[:\-]?\s*([ABCD])\b/iu;
+const ANSWER_MARKER = /(?:Đáp[ \t]*án|Dáp[ \t]*án|Dap[ \t]*an|Answer)(?:[ \t]*(?:đúng|dung|correct))?[ \t]*[:\-]?[ \t]*([ABCD])\b/iu;
 
 function normalizeText(value) {
   return value.replace(/[\t\r\n]+/g, ' ').replace(/ {2,}/g, ' ').trim();
@@ -45,7 +46,10 @@ function parseQuizText(rawText) {
   const text = protectedText.replace(/\u00a0/g,' ').split('\n').map(line=>line.trim().replace(/^[-*•]\s+/,'').replace(/\*\*/g,'')).join('\n').trim();
   if (!text) return { questions: [], invalid: [], totalBlocks: 0 };
 
-  const starts = [...text.matchAll(QUESTION_START)].map((match) => match.index);
+  // Explicit question labels take precedence over numbers in prose/options.
+  // Bare numbering must start a line and cannot consume a decimal value.
+  const labelled = [...text.matchAll(QUESTION_START)];
+  const starts = (labelled.length ? labelled : [...text.matchAll(NUMBERED_QUESTION_START)]).map((match) => match.index);
   const blocks = starts.length > 0
     ? starts.map((start, index) => text.slice(start, starts[index + 1] || text.length))
     : [text];

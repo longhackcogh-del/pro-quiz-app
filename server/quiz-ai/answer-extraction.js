@@ -45,7 +45,7 @@ function buildStructuredInput(layout){
   base.questions=structured.questions;base.documentProfile=structured.profile;base.retainedContent=structured.retained;
   base.preamble=base.questions.length?layout.text.slice(0,base.questions[0].sourceRange.start):layout.text;
   base.stats={totalQuestions:base.questions.length,completeQuestions:base.questions.filter(q=>q.completeness==='complete').length,incompleteQuestions:base.questions.filter(q=>q.completeness==='incomplete').length,ambiguousQuestions:base.questions.filter(q=>q.completeness==='ambiguous').length,missingAnswerQuestions:base.questions.filter(q=>q.answerIndex===null).length};
-  base.questions.forEach(q=>{q.sourceText=layout.text.slice(q.sourceRange.start,q.sourceRange.end);q.readerWarnings=layout.paragraphs.filter(p=>p.range.end>q.sourceRange.start&&p.range.start<q.sourceRange.end).flatMap(p=>p.unsupportedContent||[]);q.scopeId=structure.blocks.find(b=>b.range.start<=q.sourceRange.start&&b.range.end>=q.sourceRange.start)?.scopeId||'root';});
+  base.questions.forEach(q=>{q.sourceText=layout.text.slice(q.sourceRange.start,q.sourceRange.end);q.readerWarnings=[...new Set(layout.paragraphs.filter(p=>(p.range.end>q.sourceRange.start||p.range.start===p.range.end&&p.range.start>=q.sourceRange.start)&&p.range.start<q.sourceRange.end).flatMap(p=>p.unsupportedContent||[]))];q.scopeId=structure.blocks.find(b=>b.range.start<=q.sourceRange.start&&b.range.end>=q.sourceRange.start)?.scopeId||'root';});
   const reading=structure.blocks.filter(b=>/^(?:Read\b[^\n]*(?:passage|text)|Đọc\b[^\n]*(?:đoạn|văn))/iu.test(b.text.trim()));
   base.contexts=[];
   for(const [i,b] of reading.entries()){

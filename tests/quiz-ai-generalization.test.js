@@ -4,6 +4,25 @@ const {createMockProvider}=require('../server/quiz-ai/providers');
 const {renderText,renderDocx}=require('./generalization-fixtures');
 const {reviewQuestion}=require('../server/quiz-ai/import-tasks');
 const dev=require('./fixtures/quiz-ai/generalization-dev.json');
+test('Missing punctuation in headers and individual option labels preserves all questions and decimals',()=>{
+  const input=processSmartText('Câu 1: Chọn giá trị\nA. 1.25\nB. 2.5\nC 3.75\nD. 4.0\nCâu 2 Chọn giá trị khác\nA. Một\nB. Hai\nC. Ba\nD Bốn');
+  assert.equal(input.questions.length,2);
+  assert.deepEqual(input.questions[0].options,['1.25','2.5','3.75','4.0']);
+  assert.deepEqual(input.questions[1].options,['Một','Hai','Ba','Bốn']);
+  assert.ok(input.questions.every(q=>!q.confirmed&&q.answerIndex===null));
+  const ambiguous=processSmartText('Question 1: Discuss\nA value is a variable.\nB. One\nC. Two');
+  assert.equal(ambiguous.questions[0].options[0],null,'Do not recover a bare label without three independent alternatives');
+});
+
+test('Image-only DOCX paragraphs produce specific review warnings and never request AI',async()=>{
+  const {docxBody,paragraph}=require('./quiz-ai-answer-fixtures');
+  const input=await processAdvancedDocument({buffer:await docxBody(paragraph('Question 1: Use the diagram.')+'<w:p><w:r><w:pict/></w:r></w:p>'+['A. One','B. Two','C. Three','D. Four'].map(s=>paragraph(s)).join('')),fileName:'image-question.docx'});
+  assert.ok(input.questions[0].readerWarnings.includes('IMAGE_NOT_EXTRACTED'));
+  const routed=require('../server/quiz-ai/smart-routing').prepareRouting(input);
+  assert.equal(routed.questions[0].routing.needsAI,false);
+  const review=reviewQuestion(routed.questions[0]);
+  assert.ok(review.warning.includes('Câu hỏi có hình ảnh'));assert.equal(review.blockedData,true);assert.equal(review.confirmed,false);
+});
 for(const spec of dev)for(const format of ['txt','docx'])test(`Development ${spec.id} ${format}: structure, explicit sources, partial marks and lossless originals`,async()=>{
   const input=format==='txt'?processSmartText(renderText(spec)):await processAdvancedDocument({buffer:await renderDocx(spec),fileName:'anonymous.docx'}),original=input.originalText;
   let calls=0;const output=await createSmartDocumentProcessor({provider:createMockProvider(async()=>{calls++;throw Object.assign(Error('Offline'),{code:'AI_NOT_CONFIGURED'});}),maxRetries:0}).process(input);

@@ -37,7 +37,25 @@ function profileDocument(layout,structure){
   }
   const optionStarts=new Set(options.map(o=>o.start)),detected=detectQuestions(view).blocks.filter(b=>!optionStarts.has(b.start)&&!blocks.some(p=>(p.heading||p.keyMode)&&b.start>=p.range.start&&b.start<p.range.end));
   for(const block of detected)boundaries.push(block);
+  // A labelled header can omit punctuation; unlike bare numbers, its line-start
+  // word label still provides a question boundary without consuming decimal data.
+  for(const match of view.matchAll(/^[ \t]*(?:Câu|Cau|Question)[ \t]+(\d+)[ \t]+(?=\p{L})/gmu)){
+    if(!boundaries.some(b=>b.start===match.index))boundaries.push({start:match.index,contentStart:match.index+match[0].length,number:match[1],kind:'explicit',inline:false});
+  }
   const unique=[...new Map(boundaries.sort((a,b)=>a.start-b.start).map(b=>[b.start,b])).values()];
+  // Recover a missing separator only beside three distinct labelled alternatives.
+  // Never invent a label for an unlabelled value or split ordinary prose mid-line.
+  for(let i=0;i<unique.length;i++){
+    const start=unique[i].contentStart,end=unique[i+1]?.start??view.length;
+    const known=options.filter(o=>o.start>=start&&o.start<end);
+    if(known.length!==3||new Set(known.map(o=>o.index)).size!==3)continue;
+    const missing=[0,1,2,3].find(index=>!known.some(o=>o.index===index));
+    const candidates=[...view.slice(start,end).matchAll(/^[ \t]*([A-D])[ \t]+(?=\S)/gmu)].filter(m=>letters.indexOf(m[1])===missing);
+    if(candidates.length!==1)continue;
+    const match=candidates[0],candidate={index:missing,start:start+match.index,contentStart:start+match.index+match[0].length,label:match[1],kind:'letter-missing-separator'};
+    const ordered=[...known,candidate].sort((a,b)=>a.start-b.start);
+    if(ordered.every((o,index)=>o.index===index))options.push(candidate);
+  }
   const numbering=unique.map(b=>Number(b.number)).filter(Number.isFinite),restarts=numbering.filter((n,i)=>i&&n<=numbering[i-1]).length;
   const latex=[...layout.text.matchAll(/\\[([]|\$\$|(?<!\\)\$(?!\s)/g)].length;
   return {version:1,questions:unique,options:[...new Map(options.map(o=>[o.start,o])).values()].sort((a,b)=>a.start-b.start),summary:{sections:structure.scopes.length,numberingRestarts:restarts,wordNumberedParagraphs:blocks.filter(b=>b.numbering).length,labelKinds:[...new Set(options.map(o=>o.kind))],tableCount:layout.tables.length,hasMath:latex>0||/[∫∑√∞±≤≥]/u.test(layout.text),hasCode:/```|#include|\bdef\s+\w+\(|\bclass\s+\w+[:{]|\bint\s+main\s*\(/m.test(layout.text),hasParentheses:/\([^()]+\)/u.test(layout.text),hasExplanations:/(?:Giải thích|Lời giải|Explanation|Solution)\s*:/iu.test(layout.text),hasReadingContext:/(?:Read[^\n]*(?:passage|text)|Đọc[^\n]*(?:đoạn|văn)|Reading comprehension)/iu.test(layout.text)}};
