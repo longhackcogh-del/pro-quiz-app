@@ -131,6 +131,19 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
   const designMetrics = `JSON.stringify({sidebar:getComputedStyle(document.querySelector('.sidebar')).width,background:getComputedStyle(document.body).backgroundColor,hero:getComputedStyle(document.querySelector('.hero-main')).backgroundImage,radius:getComputedStyle(document.querySelector('.hero-main')).borderRadius,font:getComputedStyle(document.body).fontFamily})`;
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false},sessionId);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},sessionId);
+  if(process.env.PRO_QUIZ_MOTION_DEMO){
+    await send('Page.navigate',{url:pathToFileURL(process.env.PRO_QUIZ_MOTION_DEMO).href},sessionId);
+    await until("document.readyState==='complete'&&typeof state!=='undefined'&&typeof setView==='function'");
+    for(const theme of ['focus','pastel']){
+      await evaluate(`setStudyTheme('${theme}');closeLogin()`);
+      for(const view of ['v-menu','v-list','v-paste','v-quiz','v-result','v-wrong','v-settings']){
+        await evaluate(`setView('${view}')`);await screenshot('demo-'+theme+'-'+view);
+      }
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true},sessionId);
+      await evaluate("setView('v-paste')");await screenshot('demo-'+theme+'-mobile-import');
+      await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false},sessionId);
+    }
+  }
   await send('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'..','PRO_QUIZ_APP_kho_cau_hoi.html')).href},sessionId);
   await until("document.readyState === 'complete' && !!document.querySelector('#home')");
   const prototypeMetrics = await evaluate(designMetrics);
@@ -159,8 +172,8 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
   await evaluate("setView('v-menu')");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('#study-chat')).display"),'none');
   await evaluate('toggleStudyChat(true)');
-  assert.equal(await evaluate("Math.round(document.querySelector('#study-chat').getBoundingClientRect().width)"),330);
-  assert.equal(await evaluate("Math.round(document.querySelector('#study-chat').getBoundingClientRect().height)"),430);
+  assert.equal(await evaluate("Math.round(document.querySelector('#study-chat').getBoundingClientRect().width)"),368);
+  assert.equal(await evaluate("Math.round(document.querySelector('#study-chat').getBoundingClientRect().height)"),466);
   assert.equal(await evaluate("document.querySelector('#study-chat-toggle').getAttribute('aria-expanded')"),'true');
   await screenshot('app-desktop-chat');
   await evaluate('toggleStudyChat(false); openLogin()');
@@ -289,7 +302,7 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
   assert.equal(await evaluate('questionSets.length'),0);
   assert.equal(await evaluate('state.questions.length'),3);
   await evaluate("document.querySelector('#bank-search').value='no-such-question-xyz'; filterQuestionBank()");
-  assert.equal(await evaluate("document.querySelector('#bank-empty').hidden"),false);
+  await until("!document.querySelector('#bank-empty').hidden");
   await evaluate("document.querySelector('#bank-search').value=''; filterQuestionBank()");
   await evaluate('showQuiz()');
   const sourceAttemptId = await evaluate('state.attempt.id');
@@ -311,6 +324,8 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
   await evaluate(`(async()=>{await api('/api/attempts/${sourceAttemptId}/cursor',{...post({currentIndex:0}),method:'PATCH'});state.attempt=await api('/api/attempts/${sourceAttemptId}');await showQuiz()})()`);
   for (let index=0; index<3; index++) {
     await evaluate("(()=>{const wrong=[...document.querySelectorAll('.option-item')].find(button => Number(button.dataset.optionIndex)!==state.questions.find(q=>q.id===currentQuestion().id).answerIndex);wrong.click()})()");
+    await until('!state.answerPending && !state.busy');
+    await evaluate('advancePractice()');
     await until(index===2 ? "state.view === 'v-result'" : `state.attempt.currentIndex === ${index+1} && !state.busy`);
   }
   assert.equal(await evaluate('state.attempt.score'),0);
@@ -333,7 +348,7 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
     await evaluate("setView('v-menu'); toggleStudyChat(true)");
     const bounds = await evaluate("(()=>{const r=document.querySelector('#study-chat').getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,width:r.width}})()");
     assert.ok(bounds.left >= 0 && bounds.right <= width && bounds.bottom <= 900);
-    assert.ok(bounds.width <= (width<520 ? 310 : 330));
+    assert.ok(bounds.width <= Math.min(368,width-24));
     if (width===390) await screenshot('app-mobile-chat');
     await evaluate('toggleStudyChat(false)');
     if (width===1440) await screenshot('app-desktop');
@@ -497,6 +512,11 @@ test('Browser: proposal stays unconfirmed, edits invalidate it, save starts the 
   await evaluate('window.pickTask');
   assert.equal(await evaluate('window.feedbackShown'),true);
   assert.deepEqual(await evaluate('window.soundEvents'),['correct']);
+  assert.equal(await evaluate('state.attempt.currentIndex'),0,'Graded question stays until Next');
+  await evaluate("document.querySelector('#ai-chat-input-field').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));document.querySelector('#quiz-prev-btn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,repeat:true}))");
+  assert.equal(await evaluate('state.attempt.currentIndex'),0,'Chat, other controls and held Enter must not advance');
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'},sessionId);
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13},sessionId);
   await until('state.attempt.currentIndex===1 && !state.busy');
   assert.equal(await evaluate('window.answerSends'),1);
   assert.equal(await evaluate('window.chatReads'),0);
@@ -735,7 +755,7 @@ D. \(\int_0^1 x\,dx\)
     assert.equal(await evaluate('selectedQuestionSet().id'),wizardSet);
     await screenshot('app-'+theme+'-library');
     await evaluate("setView('v-settings')");await screenshot('app-'+theme+'-settings');
-    const contrast=await evaluate(`(()=>{const lum=color=>{const channels=color.match(/[0-9.]+/g).slice(0,3).map(Number).map(value=>value/255).map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};return ['body','.btn.primary','.option-item','.chat-context','.theme-switch-option:nth-child(2)'].map(selector=>{const node=document.querySelector(selector),style=getComputedStyle(node),background=selector.startsWith('.theme-switch-option')?(document.documentElement.dataset.theme==='pastel'?getComputedStyle(document.querySelector('.theme-switch-thumb')).backgroundColor:getComputedStyle(document.querySelector('.theme-switch')).backgroundColor):style.backgroundColor;const a=lum(style.color),b=lum(background);return {selector,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});})()`);
+    const contrast=await evaluate(`(()=>{const lum=color=>{const channels=color.match(/[0-9.]+/g).slice(0,3).map(Number).map(value=>value/255).map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};return ['body','.btn.primary','.option-item','.chat-context','.theme-picker'].map(selector=>{const node=document.querySelector(selector),style=getComputedStyle(node),background=selector==='.theme-picker'?getComputedStyle(document.body).backgroundColor:selector.startsWith('.theme-switch-option')?(document.documentElement.dataset.theme==='pastel'?getComputedStyle(document.querySelector('.theme-switch-thumb')).backgroundColor:getComputedStyle(document.querySelector('.theme-switch')).backgroundColor):style.backgroundColor;const a=lum(style.color),b=lum(background);return {selector,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});})()`);
     assert.ok(contrast.every(item=>item.ratio>=4.5),JSON.stringify({theme,contrast}));
     await evaluate("window.themeDialog=appConfirm('Chuyển giao diện vẫn giữ nguyên dữ liệu học tập.',{title:'Kiểm tra hộp thoại'});undefined");
     await screenshot('app-'+theme+'-dialog');
@@ -744,11 +764,12 @@ D. \(\int_0^1 x\,dx\)
     await evaluate("setView('v-menu')");
     assert.ok(await evaluate("document.querySelector('#theme-switch').getBoundingClientRect().right<=innerWidth"));
     assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth"));
+    assert.equal(await evaluate('innerWidth'),390,'Effects must not enlarge the mobile layout viewport');
     await screenshot('app-'+theme+'-mobile');
   }
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},sessionId);
   await evaluate("setStudyTheme('focus')");
-  assert.equal(await evaluate("getComputedStyle(document.querySelector('.theme-switch-thumb')).transitionProperty.includes('transform')"),true);
+  assert.equal(await evaluate("document.querySelector('#theme-switch').shadowRoot.querySelector('button').getAttribute('role')==='switch'"),true);
   await until("!document.documentElement.classList.contains('theme-changing')");
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},sessionId);
   await evaluate("setStudyTheme('pastel')");
@@ -758,6 +779,78 @@ D. \(\int_0^1 x\,dx\)
   await evaluate("setStudyTheme('focus')");
   assert.equal(await evaluate('JSON.stringify(collectPreview())'),pendingBeforeTheme);
   await evaluate('cancelImportPreview()');
+  // Sakuga controls drive real preferences; grading effects follow real API responses.
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false},sessionId);
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},sessionId);
+  await evaluate("for(let i=0;i<12;i++)document.querySelector('#theme-switch').shadowRoot.querySelector('button').click()");
+  assert.equal(await evaluate("document.querySelector('#theme-switch').checked"),true);
+  assert.equal(await evaluate('document.documentElement.dataset.theme'),'focus');
+  await evaluate("document.querySelector('#sound-toggle').click();const slider=document.querySelector('#volume-slider').shadowRoot.querySelector('input');slider.value='24';slider.dispatchEvent(new Event('input',{bubbles:true,composed:true}));slider.dispatchEvent(new Event('change',{bubbles:true}));");
+  assert.equal(await evaluate('quizSound.volume'),24);
+  assert.equal(await evaluate("localStorage.getItem('pro-quiz-volume')"),'24');
+  await evaluate("document.querySelector('#volume-slider').shadowRoot.querySelector('input').focus()");
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39},sessionId);
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39},sessionId);
+  assert.equal(await evaluate('quizSound.volume'),25);
+  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+  assert.equal(await evaluate("document.querySelector('#sound-panel').hidden"),true);
+  await evaluate("setView('v-settings');document.querySelector('.ink-rating sakuga-rating').shadowRoot.querySelectorAll('button')[4].click()");
+  assert.equal(await evaluate("localStorage.getItem('pro-quiz-experience-rating')"),'5');
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('sakuga-rating')].map(r=>r.value)"),[5,5]);
+  await evaluate("beginNewImport();state.pending=[];showImportStep(2);document.querySelector('#sakuga-import-tabs').shadowRoot.querySelectorAll('button')[1].click()");
+  await until('smartMode===true');
+  assert.equal(await evaluate("document.querySelector('#smart-import-panel').hidden"),false);
+  await evaluate("document.querySelector('#sakuga-import-tabs').shadowRoot.querySelectorAll('button')[0].click()");
+  await until('smartMode===false');
+  await evaluate("window.checkboxEffects=0;window.originalSlash=SakugaFX.slash;SakugaFX.slash=(...args)=>{window.checkboxEffects++;return window.originalSlash(...args)};document.querySelector('#editConfirmed').click();document.querySelector('#editConfirmed').click();SakugaFX.slash=window.originalSlash");
+  assert.equal(await evaluate('window.checkboxEffects'),2);
+  await evaluate("api('/api/questions/import',post({questions:[]})).catch(showError)");
+  assert.equal(await evaluate("document.querySelector('#app-toast').dataset.kind"),'error');
+  assert.equal(await evaluate("document.querySelector('#ink-wait-title').textContent"),'Chưa hoàn tất');
+  await evaluate("(async()=>{const data=await api('/api/questions/import',post({questions:[1,2,3].map(n=>({prompt:'Motion question '+n,options:['One','Two','Three','Four'],answerIndex:1,confirmed:true}))}));state.attempt=await api('/api/attempts',post({questionIds:data.imported.map(q=>q.id)}));await showQuiz();toggleStudyChat(false);await chooseAnswer(1);})()");
+  assert.equal(await evaluate("document.querySelector('#study-chat-toggle').dataset.mood"),'happy');
+  assert.equal(await evaluate('state.attempt.currentIndex'),0);
+  const firstReaction=await evaluate("document.querySelector('#mochi-corner-reply').textContent");
+  await screenshot('motion-correct-chat-closed');
+  await evaluate('advancePractice();');await until('state.attempt.currentIndex===1&&!state.busy');
+  await evaluate('chooseAnswer(1)');
+  assert.equal(await evaluate("document.querySelector('#study-chat-toggle').dataset.mood"),'happy');
+  assert.notEqual(await evaluate("document.querySelector('#mochi-corner-reply').textContent"),firstReaction);
+  await evaluate('advancePractice()');await evaluate('chooseAnswer(0)');
+  assert.equal(await evaluate("document.querySelector('#study-chat-toggle').dataset.mood"),'tease');
+  assert.equal(await evaluate("document.querySelector('.option-item.wrong .mochi-result-mark').textContent"),'×');
+  assert.equal(await evaluate("document.querySelector('.option-item.correct-answer .mochi-result-mark').textContent"),'✓');
+  assert.equal(await evaluate("document.querySelector('#study-chat').classList.contains('open')"),false);
+  await screenshot('motion-wrong-chat-closed');
+  await evaluate("document.querySelector('.option-item.wrong').focus()");
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'},sessionId);
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13},sessionId);
+  await until("state.view==='v-result'");
+  await screenshot('motion-results-rating');
+  await evaluate("document.querySelector('#study-chat-toggle').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
+  await new Promise(resolve=>setTimeout(resolve,9100));
+  await until("document.querySelector('#study-chat-toggle').dataset.mood==='yarn'");
+  await new Promise(resolve=>setTimeout(resolve,7300));
+  await until("document.querySelector('#study-chat-toggle').dataset.mood==='butterfly'");
+  // Allow the complete idle sequence to reach sleep, then wake by touch.
+  await new Promise(resolve=>setTimeout(resolve,5700));
+  assert.equal(await evaluate("document.querySelector('#study-chat-toggle').dataset.mood"),'sleep');
+  await evaluate("document.querySelector('#study-chat-toggle').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}))");
+  assert.equal(await evaluate("document.querySelector('#study-chat-toggle').dataset.mood"),'wake');
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:500,y:300},sessionId);
+  await until("document.querySelector('#study-chat-toggle svg').style.getPropertyValue('--gaze-x')!==''");
+  await evaluate("showError(new Error('Không thể lưu. Nội dung vẫn được giữ để bạn thử lại.'))");
+  assert.equal(await evaluate("document.querySelector('#app-toast').dataset.kind"),'error');
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390},sessionId);
+    // Inspect rendered frames after the emulated viewport resize, not stale pre-layout transforms.
+    for(let frame=0;frame<5;frame++){
+      await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+      const bounds=await evaluate("(()=>{const r=document.querySelector('#app-toast').shadowRoot.querySelector('.toast').getBoundingClientRect();return {left:r.left,right:r.right,width:innerWidth}})()");
+      assert.ok(bounds.left>=0&&bounds.right<=bounds.width,JSON.stringify(bounds));
+    }
+    await screenshot('motion-error-toast-'+width);
+  }
   await evaluate('openFeedback()');
   await evaluate("document.querySelector('#feedback-content').value='<img src=x onerror=alert(1)> Góp ý giao diện';submitFeedback({preventDefault(){}})");
   assert.equal(await evaluate("document.querySelector('#feedback-content').value"),'');
@@ -766,4 +859,13 @@ D. \(\int_0^1 x\,dx\)
   await evaluate('state.accountId=null;openFeedback()');
   assert.equal(await evaluate("document.querySelectorAll('.feedback-card').length"),1);
   assert.deepEqual(exceptions, []);
+  if(process.env.PRO_QUIZ_LOCAL_PREVIEW_URL){
+    await send('Page.navigate',{url:process.env.PRO_QUIZ_LOCAL_PREVIEW_URL},sessionId);
+    await until("document.readyState==='complete'&&typeof authState!=='undefined'&&authState!==null");
+    await evaluate('closeLogin()');
+    for(const theme of ['focus','pastel']){
+      await evaluate(`setStudyTheme('${theme}');setView('v-menu')`);
+      await screenshot('localhost-normal-start-'+theme);
+    }
+  }
 });

@@ -8,13 +8,14 @@ test('Google OAuth: missing config, state/PKCE, verified identity, cookie sessio
   let fail = false;
   let verified = true;
   let profileName='Test User';
+  let profilePicture='https://lh3.googleusercontent.com/example-avatar=s96-c';
   let time = Date.now();
   const requests = [];
   const app = express();
   app.use(createGoogleAuth({ env, now: () => time, request: async (url, options) => {
     requests.push({url, options});
     if (fail) return {ok:false};
-    return {ok:true, json:async () => url.endsWith('/token') ? {access_token:'test-token'} : {sub:'google-test-user',email:'test@example.com',name:profileName,email_verified:verified}};
+    return {ok:true, json:async () => url.endsWith('/token') ? {access_token:'test-token'} : {sub:'google-test-user',email:'test@example.com',name:profileName,picture:profilePicture,email_verified:verified}};
   }}));
   app.get('/public-check', (_req,res) => res.send('public'));
   const server = app.listen(0, '127.0.0.1');
@@ -59,6 +60,7 @@ test('Google OAuth: missing config, state/PKCE, verified identity, cookie sessio
   response = await request('/api/auth/status',{headers:{cookie:session.split(';')[0]}});
   const signedIn = await response.json();
   assert.equal(signedIn.user.id,'google-test-user');
+  assert.equal(signedIn.user.picture,profilePicture,'Preserve the Google photo URL without resizing or rewriting it');
   assert.equal(new Date(signedIn.expiresAt).getTime(),time+8*60*60*1000);
   response = await request('/api/auth/status',{headers:{cookie:'quiz_session=forged'}});
   assert.equal((await response.json()).user,null);
@@ -88,6 +90,7 @@ test('Google OAuth: missing config, state/PKCE, verified identity, cookie sessio
   assert.equal(requests.length,beforeExpiry);
   fail=false; verified=true;
   profileName=undefined;
+  profilePicture='javascript:alert(1)';
   response = await request('/auth/google');
   const validState = new URL(response.headers.get('location')).searchParams.get('state');
   const validCookie = response.headers.get('set-cookie').split(';')[0];
@@ -95,6 +98,7 @@ test('Google OAuth: missing config, state/PKCE, verified identity, cookie sessio
   const newSession = response.headers.getSetCookie().find(value=>value.startsWith('quiz_session=')).split(';')[0];
   const noName=await(await request('/api/auth/status',{headers:{cookie:newSession}})).json();
   assert.equal(noName.user.name,'Người học');assert.equal(noName.user.email,'test@example.com');
+  assert.equal(noName.user.picture,undefined,'Non-HTTPS photo URLs must not reach the frontend');
   time += 8*60*60*1000+1;
   response = await request('/api/auth/status',{headers:{cookie:newSession}});
   assert.equal((await response.json()).user,null);

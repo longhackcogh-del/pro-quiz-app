@@ -23,7 +23,8 @@ function rememberSmartTask(){try{if(smartTask)sessionStorage.setItem('quiz-smart
 function paintSmartTask(task){
   smartTask=task;rememberSmartTask();const progress=task.progress;
   $('#smart-file-name').textContent=task.fileName;
-  $('#smart-progress').value=progress?.percent??0;
+  const progressBar=$('#smart-progress');
+  progressBar.set((progress?.percent??0)/100);
   $('#smart-count').textContent=progress?`${progress.processedQuestions}/${progress.totalQuestions} câu đã xử lý`:'Đang đọc tài liệu và nhận diện câu hỏi…';
   const labels={reading:'Đang đọc tài liệu',processing:'Đang xử lý câu hỏi',cancelling:'Đang hủy…',cancelled:'Đã hủy xử lý',completed:'Đã xử lý xong — hãy kiểm tra đáp án',partial:'Đã có kết quả, một phần cần xử lý lại',failed:'Chưa xử lý được tài liệu'};
   $('#smart-status').textContent=(task.status==='failed'&&task.hasResult?'\u0110\u00e3 \u0111\u1ecdc t\u00e0i li\u1ec7u, ph\u1ea7n AI ch\u01b0a ho\u00e0n t\u1ea5t':labels[task.status])||'Đang chuẩn bị';
@@ -181,4 +182,4 @@ async function saveSmartImport(start=false){
   }catch(error){if(epoch===accountEpoch&&$('#smart-save-summary'))$('#smart-save-summary').textContent=smartSaveRequest?'Chưa nhận được xác nhận lưu. Nhấn Lưu để kiểm tra lại cùng lần lưu, không tạo bản trùng.':'Câu hỏi đã lưu; nếu chưa mở được luyện tập, hãy nhấn Lưu và luyện ngay để thử mở lại.';throw error;
   }finally{setImportBusy(false);}
 }
-function resetSmartImport(){smartGeneration++;clearTimeout(smartPollTimer);smartPollTimer=null;smartTask=null;smartSavedIds.clear();smartRetryDraft=null;smartSaveRequest=null;smartPracticeIds=[];state.smartReview=false;state.smartRetainedContent=[];state.smartDocumentNotice='';smartReviewFilter='all';$('#smart-file-name').textContent='';$('#smart-status').textContent='';$('#smart-count').textContent='';$('#smart-progress').value=0;$('#smart-process-status').hidden=true;$('#smart-start').disabled=false;$('#smart-file').disabled=false;$('#smart-file').value='';}
+function resetSmartImport(){smartGeneration++;clearTimeout(smartPollTimer);smartPollTimer=null;smartTask=null;smartSavedIds.clear();smartRetryDraft=null;smartSaveRequest=null;smartPracticeIds=[];state.smartReview=false;state.smartRetainedContent=[];state.smartDocumentNotice='';smartReviewFilter='all';$('#smart-file-name').textContent='';$('#smart-status').textContent='';$('#smart-count').textContent='';$('#smart-progress').reset();$('#smart-process-status').hidden=true;$('#smart-start').disabled=false;$('#smart-file').disabled=false;$('#smart-file').value='';}

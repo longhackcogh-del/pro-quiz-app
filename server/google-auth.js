@@ -72,7 +72,9 @@ function createGoogleAuth({ env = process.env, request = fetch, now = Date.now }
       const sessionId = randomBytes(32).toString('base64url');
       const previous = cookies(req).quiz_session;
       if (previous) sessions.delete(previous);
-      sessions.set(sessionId, { user: { id: profile.sub, name: publicName(profile.name), email: profile.email.slice(0, 254) }, expires: now() + 8 * 60 * 60 * 1000 });
+      let picture;
+      try { if(typeof profile.picture==='string'&&profile.picture.length<=2048&&new URL(profile.picture).protocol==='https:')picture=profile.picture; } catch {}
+      sessions.set(sessionId, { user: { id: profile.sub, name: publicName(profile.name), email: profile.email.slice(0, 254), ...(picture?{picture}:{}) }, expires: now() + 8 * 60 * 60 * 1000 });
       res.cookie('quiz_session', sessionId, options(8 * 60 * 60 * 1000));
       res.redirect('/?auth=success');
     } catch { res.redirect('/?auth=failed'); }

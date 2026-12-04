@@ -431,8 +431,9 @@ async function chooseAnswer(index) {
     renderActiveQuestion();
     appendMessageToChatWindow('system',saved.feedback.correct ? 'Chính xác!' : `Chưa đúng. Đáp án: ${letter(question.options.findIndex(option=>option.index===question.answerIndex))}.`);
     window.quizSound?.play(saved.feedback.correct?'correct':'wrong');
-    if(!$('#practice-picker-dialog').open&&!$('#practice-decision').open)state.transitionTimer=window.setTimeout(()=>advancePractice(attemptId,question.id,run),saved.feedback.correct?350:650);
-    else {state.busy=false;renderActiveQuestion();}
+    state.busy=false;
+    renderActiveQuestion();
+    document.dispatchEvent(new Event('mochi:graded'));
   } catch(error) {
     if (practiceRun!==run || state.attempt?.id!==attemptId) return;
     state.answerPending=null;state.busy=false;

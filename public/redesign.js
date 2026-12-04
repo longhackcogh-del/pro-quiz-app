@@ -160,15 +160,25 @@ function resetAccountData(accountId) {
   $('#statAccuracy').textContent = '—';
   $('#badge-question-count').textContent = accountId ? '0 câu hỏi' : 'Chưa đăng nhập';
   $('#recent-attempts').textContent = accountId ? 'Đang tải dữ liệu tài khoản…' : 'Đăng nhập Google để xem bài luyện tập của bạn.';
-  $('#app-toast').classList.remove('show');
+  $('#app-toast').hide?.();
   pendingChatRequests = 0;
   setView('v-menu');
+}
+function renderAccountAvatar(host,user,fallback='G') {
+  const initial=user?.name?.charAt(0).toUpperCase()||fallback;
+  host.textContent=initial;
+  if(!user?.picture)return;
+  try{if(new URL(user.picture).protocol!=='https:')return;}catch{return;}
+  const image=document.createElement('img');
+  image.alt='Ảnh đại diện Google';image.referrerPolicy='no-referrer';
+  image.addEventListener('error',()=>{if(host.firstElementChild===image)host.textContent=initial;},{once:true});
+  image.src=user.picture;host.replaceChildren(image);
 }
 function renderAccount() {
   if (!authState) return;
   $('#sideName').textContent = authState.user?.name || 'Khách học tập';
   $('#sideEmail').textContent = authState.user?.email || 'Chưa đăng nhập';
-  $('#sideAvatar').textContent = authState.user ? authState.user.name.charAt(0).toUpperCase() : 'G';
+  renderAccountAvatar($('#sideAvatar'),authState.user);
   $('#account-button').textContent = authState.user ? 'Tài khoản' : 'Đăng nhập Google';
   const details = authState.configured ? 'Google OAuth đã cấu hình. Đăng nhập qua Google để xác thực danh tính.' : `Google OAuth chưa sẵn sàng. ${authState.missing.length ? 'Thiếu: '+authState.missing.join(', ')+'.' : ''}${!authState.validRedirect ? ' Kiểm tra GOOGLE_REDIRECT_URI (đường dẫn /auth/google/callback).' : ''}`;
   $('#account-status').textContent = authState.user ? `Đã xác thực: ${authState.user.email}. Kho câu hỏi và tiến trình chỉ thuộc tài khoản này.` : details;
@@ -183,7 +193,7 @@ function renderAccount() {
   $('#account-profile').hidden = !authState.user;
   $('#profile-name').textContent = authState.user?.name || '';
   $('#profile-email').textContent = authState.user?.email || '';
-  $('#profile-avatar').textContent = authState.user?.name.charAt(0).toUpperCase() || '';
+  renderAccountAvatar($('#profile-avatar'),authState.user,'');
   $('#profile-expiry').textContent = authState.expiresAt ? 'Phiên hết hạn: '+new Date(authState.expiresAt).toLocaleString('vi-VN') : '';
 }
 async function loadAccount() {
@@ -249,6 +259,14 @@ window.addEventListener('pageshow', event => { if (event.persisted) { accountBus
 const authEvents = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pro-quiz-account') : null;
 if (authEvents) authEvents.onmessage = () => { resetAccountData(null); authState=null; loadAccount().catch(() => {}); };
 document.addEventListener('keydown', event => {
+  if(event.key==='Enter'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.shiftKey&&state.view==='v-quiz'&&Number.isInteger(currentQuestion()?.selectedIndex)){
+    const target=event.composedPath?.()[0]||event.target;
+    const control=target.closest?.('input,textarea,select,[contenteditable],button,a,[role=button]');
+    if((!control||control.matches('.option-item,#quiz-next-btn'))&&!document.querySelector('dialog[open],.modal.open,.login-screen.open')){
+      event.preventDefault();
+      if(!event.repeat&&!event.isComposing&&!state.busy&&!state.answerPending&&!state.navigationPending&&!state.submitting)advancePractice();
+    }
+  }
   if (event.key === 'Escape') { if ($('#loginScreen').classList.contains('open')) closeLogin(); else if ($('#study-chat').classList.contains('open')) toggleStudyChat(false); }
   if (event.key === 'Tab' && $('#loginScreen').classList.contains('open')) {
     const buttons = [...$('#loginScreen').querySelectorAll('button:not(:disabled)')];
