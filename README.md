@@ -20,11 +20,31 @@ Standard import remains available independently of smart import. AI suggestions 
 
 ## Screenshots
 
-These screenshots come from browser tests with synthetic accounts and sample data, not production user statistics.
+Captured from the current application on December 4, 2026 using an isolated local database, synthetic accounts and sample data. The screenshots show the implemented UI, not design mockups or production user statistics.
 
-![Desktop question library](docs/screenshots/question-bank.png)
+### Study Focus
 
-<img src="docs/screenshots/mobile-bank.png" alt="Mobile question library" width="320">
+A dark navy and mint workspace with a study-desk illustration, dashboard statistics, folders and recent question sets.
+
+![Study Focus dashboard](docs/screenshots/study-focus-dashboard.png)
+
+### Pastel
+
+A light cream and lavender workspace with a rabbit illustration. The theme switch preserves the same question library and practice progress without reloading the page.
+
+![Pastel dashboard](docs/screenshots/pastel-dashboard.png)
+
+### Question library
+
+The current library includes folders and question-set cards, selection controls and actions for organizing study material.
+
+![Current question library](docs/screenshots/question-bank.png)
+
+### Mobile layouts
+
+| Study Focus | Pastel |
+| --- | --- |
+| <img src="docs/screenshots/mobile-bank.png" alt="Study Focus on mobile" width="300"> | <img src="docs/screenshots/pastel-mobile.png" alt="Pastel on mobile" width="300"> |
 
 ## Features
 
