@@ -2,6 +2,7 @@
 .theme-preview-pastel span,.theme-preview-focus span{background-image:url('/assets/sakuga/study-illustration.webp')}
 /* Effect back-layers may extend outside controls, but must not widen the mobile viewport. */
 html,body{overflow-x:clip}
+#app-dialog-message{white-space:pre-line;overflow-wrap:anywhere;max-height:45dvh;overflow:auto}
 sakuga-progress[indeterminate]::part(label){font-style:normal}
 #app-toast::part(toast){max-height:70dvh;overflow:auto}
 #app-toast::part(message){min-width:0;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
@@ -208,7 +209,7 @@ input[type=checkbox]:disabled{opacity:.55;cursor:default}
 
 
 /* Full-body poses. The SVG is rigged in layers so the feet, ears and tail move independently. */
-#study-chat .mochi-stage{min-height:122px;gap:6px;overflow:hidden;padding:4px 12px 7px}
+#study-chat .mochi-stage{display:none!important}
 .mochi-stage-art{display:grid;place-items:center;width:132px;flex:0 0 132px;min-height:108px;border:0;background:none;padding:0;border-radius:12px;cursor:pointer}
 .mochi-stage-art:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 #study-chat .mochi-stage .mochi{width:132px;height:109px}

@@ -147,9 +147,18 @@ async function confirmAllSmartAnswers(){
   const epoch=accountEpoch;state.pending=collectPreview();
   const candidates=state.pending.filter(q=>q.selectedForConfirmation&&!q.confirmed&&smartCanConfirm(q));
   if(!candidates.length)return toast('Chưa có câu đầy đủ và đáp án hợp lệ được chọn để xác nhận.');
-  if(!await appConfirm(`Xác nhận ${candidates.length} câu đã chọn trên tất cả các trang? Gồm đáp án nguồn, đề xuất AI hoặc đáp án bạn chọn. Câu thiếu dữ kiện và mâu thuẫn chưa giải quyết sẽ được giữ lại.`,{title:'Xác nhận tất cả đáp án đã chọn?',accept:`Xác nhận ${candidates.length} câu`}))return;
+  if(!await appConfirm(`Xác nhận ${candidates.length} câu đã chọn trên tất cả các trang? Gồm đáp án nguồn, đề xuất AI hoặc đáp án bạn chọn.\n\n${smartSkippedSummary(state.pending)}`,{title:'Xác nhận tất cả đáp án đã chọn?',accept:`Xác nhận ${candidates.length} câu`}))return;
   if(epoch!==accountEpoch)return;
   candidates.forEach(q=>{q.confirmed=true;q.answerIndex=q.draftAnswerIndex??q.answerIndex;q.answerStatus='confirmed';q.answerSource='user';});renderImportPreview({questions:state.pending},importPreviewPage);
+}
+function smartSkippedSummary(questions){
+  const skipped=questions.map((q,i)=>({q,number:i+1})).filter(({q})=>!smartCanConfirm(q));
+  const unselected=questions.filter(q=>smartCanConfirm(q)&&!q.confirmed&&!q.selectedForConfirmation).length;
+  const details=skipped.map(({q,number})=>{
+    const reason=q.readerWarnings?.includes('IMAGE_NOT_EXTRACTED')?'Có hình ảnh chưa đọc được':q.readerWarnings?.includes('WORD_EQUATION_NOT_EXTRACTED')?'Công thức Word chưa đọc được':q.blockedData?'Thiếu dữ kiện':!smartComplete(q)?'Thiếu nội dung hoặc phương án':q.conflict&&!q.conflictResolved?'Đáp án mâu thuẫn':!smartValidIndex(q.draftAnswerIndex??q.answerIndex)?'Chưa có đáp án hợp lệ':'Cần kiểm tra dữ kiện';
+    return `Câu ${number}: ${reason}`;
+  });
+  return `${skipped.length} câu chưa đủ điều kiện sẽ được bỏ qua trong lần nạp này, giữ lại để sửa sau.${details.length?'\n'+details.join('\n'):''}${unselected?'\n'+unselected+' câu bạn bỏ chọn cũng chưa được nạp.':''}`;
 }
 function confirmSmartQuestion(index){
   if(state.importBusy)return;state.pending=collectPreview();const q=state.pending[index];
@@ -164,12 +173,18 @@ async function suggestSmartAnswers(){
   toast('Đã điền các đáp án hợp lệ trên tất cả các trang. Câu chưa giải được vẫn được giữ để kiểm tra.');
 }
 async function saveSmartImport(start=false){
-  if(state.importBusy)return;state.pending=collectPreview();const questions=state.pending.filter(smartReady);
-  if(!questions.length&&!smartSaveRequest){if(start&&smartPracticeIds.length){state.attempt=await api('/api/attempts',post({questionIds:smartPracticeIds}));await showQuiz();return;}throw Error('Hãy nhấn Xác nhận tất cả hoặc xác nhận riêng ít nhất một câu đầy đủ.');}
+  if(state.importBusy)return;state.pending=collectPreview();
+  const candidates=state.pending.filter(q=>!q.confirmed&&q.selectedForConfirmation&&smartCanConfirm(q));
+  let questions=state.pending.filter(smartReady);
+  if(!questions.length&&!candidates.length&&!smartSaveRequest){if(start&&smartPracticeIds.length){state.attempt=await api('/api/attempts',post({questionIds:smartPracticeIds}));await showQuiz();return;}throw Error('Chưa có câu được chọn đủ nội dung, bốn phương án và đáp án hợp lệ để nạp. Hãy kiểm tra các câu lỗi hoặc yêu cầu AI đề xuất đáp án.');}
   const epoch=accountEpoch;
   let destination;try{destination=importDestination();}catch(error){showImportStep(1);throw error;}
-  if(!await appConfirm(smartSaveRequest?'Kiểm tra lại lần lưu trước chưa nhận được phản hồi. Hệ thống giữ nguyên nội dung và nơi lưu của lần đó để tránh lưu trùng.':`Lưu ${questions.length} câu đã xác nhận vào nơi đã chọn? ${state.pending.length-questions.length} câu chưa hoàn tất vẫn ở lại bản kiểm tra.`,{title:'Lưu câu hỏi vào thư viện?',accept:smartSaveRequest?'Kiểm tra lần lưu trước':'Lưu các câu đã xác nhận'}))return;
+  if(!await appConfirm(smartSaveRequest?'Kiểm tra lại lần lưu trước chưa nhận được phản hồi. Hệ thống giữ nguyên nội dung và nơi lưu của lần đó để tránh lưu trùng.':`Bạn đồng ý xác nhận đáp án và nạp ${questions.length+candidates.length} câu đủ điều kiện vào nơi đã chọn${start?', sau đó bắt đầu luyện tập':''}? Áp dụng trên tất cả các trang.\n\n${smartSkippedSummary(state.pending)}\n\nChỉ nạp các câu hợp lệ; không xóa các câu chưa hoàn tất.`,{title:'Xác nhận nạp câu hỏi và bỏ qua câu lỗi?',accept:smartSaveRequest?'Kiểm tra lần lưu trước':`Xác nhận nạp ${questions.length+candidates.length} câu`}))return;
   if(epoch!==accountEpoch||state.importBusy)return;
+  if(!smartSaveRequest){
+    candidates.forEach(q=>{q.confirmed=true;q.answerIndex=q.draftAnswerIndex??q.answerIndex;q.answerStatus='confirmed';q.answerSource='user';});
+    questions=state.pending.filter(smartReady);
+  }
   setImportBusy(true);
   try{
     if(!smartSaveRequest)smartSaveRequest={...destination,questions,requestId:crypto.randomUUID()};

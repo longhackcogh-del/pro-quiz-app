@@ -15,7 +15,7 @@ test('Browser: smart import three steps, safe review, manual/bulk confirmation, 
   const docxPath=path.join(directory,'mixed.docx');fs.writeFileSync(docxPath,await fixtures.mixedDocx());await file('#smart-file',docxPath);await e("startSmartImport();undefined");await until("smartTask&&['reading','processing'].includes(smartTask.status)");await screenshot('step2-processing-desktop');
   await until('state.smartReview&&state.pending.length===13');assert.equal(await e("document.querySelectorAll('#import-preview .preview-question').length"),13);assert.equal(await e("document.querySelector('#import-preview [data-preview-index=\"0\"] [data-answer]').value"),'0');assert.equal(await e("document.querySelectorAll('#import-preview [data-confirm]:checked').length")>0,true);await e("document.querySelector('#import-preview').scrollIntoView({block:'start'})");await screenshot('step3-review-desktop');
   await e("filterSmartReview('conflict')");assert.ok(await e("document.querySelectorAll('#import-preview .preview-question').length>=1"));await e("filterSmartReview('all')");
-  await dialog('confirmSmartSources()');const confirmed=await e('collectPreview().filter(smartReady).length');assert.ok(confirmed>0&&confirmed<13);await dialog('saveImportPreview()');assert.equal(await e('state.pending.length'),13-confirmed);assert.equal(await e("document.querySelector('#import-mode').value"),'existing');const savedSet=await e("Number(document.querySelector('#import-set-target').value)");assert.ok(savedSet>0);assert.equal(await e("api('/api/questions?setId='+"+savedSet+").then(rows=>rows.length)"),confirmed);
+  await dialog('confirmSmartSources()');const confirmed=await e('collectPreview().filter(q=>smartReady(q)||q.selectedForConfirmation&&smartCanConfirm(q)).length');assert.ok(confirmed>0&&confirmed<13);await dialog('saveImportPreview()');assert.equal(await e('state.pending.length'),13-confirmed);assert.equal(await e("document.querySelector('#import-mode').value"),'existing');const savedSet=await e("Number(document.querySelector('#import-set-target').value)");assert.ok(savedSet>0);assert.equal(await e("api('/api/questions?setId='+"+savedSet+").then(rows=>rows.length)"),confirmed);
   await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await e("document.querySelector('#import-preview').scrollIntoView({block:'start'})");await screenshot('step3-review-mobile');assert.ok(await e('document.documentElement.scrollWidth<=window.innerWidth+1'));
   await e('showImportStep(2)');await screenshot('step1-upload-mobile');
   // Explicitly test a large mixed draft: 25 DOM cards, all source answers can be confirmed across pages.
@@ -43,6 +43,21 @@ test('Browser: smart import three steps, safe review, manual/bulk confirmation, 
   assert.ok(await e("document.querySelector('#import-preview').textContent.includes('Câu hỏi có hình ảnh')"));
   assert.equal(await e('smartCanConfirm(collectPreview()[0])'),false);
   await screenshot('image-question-warning');
+  await dialog('discardSmartImport()');
+  const partialPath=path.join(directory,'partial-confirm.docx');
+  fs.writeFileSync(partialPath,await fixtures.docxBody(fixtures.question(1)+fixtures.paragraph('Answer: A')+fixtures.question(2)+'<w:p><w:r><w:pict/></w:r></w:p>'));
+  await file('#smart-file',partialPath);await e('startSmartImport();undefined');await until('state.smartReview&&state.pending.length===2');
+  assert.equal(await e('collectPreview().filter(q=>q.confirmed).length'),0);
+  await e('window.partialSave=saveImportPreview();undefined');await until("document.querySelector('#app-dialog').open");
+  assert.ok(await e("document.querySelector('#app-dialog-message').textContent.includes('nạp 1 câu')"));
+  assert.ok(await e("document.querySelector('#app-dialog-message').textContent.includes('Câu 2: Có hình ảnh')"));
+  await e("document.querySelector('#app-dialog-cancel').click();window.partialSave");
+  assert.equal(await e('collectPreview().filter(q=>q.confirmed).length'),0,'Cancelling does not confirm answers');
+  const countBefore=db.prepare('SELECT COUNT(*) AS count FROM questions').get().count;
+  await dialog('saveImportPreview()');
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM questions').get().count,countBefore+1);
+  assert.equal(await e('state.pending.length'),1,'Unsupported image question remains in review');
+  assert.equal(await e('state.pending[0].confirmed'),false);
   // Account reset invalidates pending UI and late callbacks.
   await e('state.smartRetainedContent=[{text:"private retained source"}];resetAccountData(null)');assert.equal(await e('state.smartRetainedContent.length'),0);assert.equal(await e('state.pending.length'),0);assert.equal(await e('smartTask'),null);assert.equal(await e("document.querySelector('#smart-file').value"),'');assert.equal(await e("document.querySelector('#smart-file-name').textContent"),'');assert.deepEqual(browser.exceptions,[]);assert.ok(calls>0);
 });
