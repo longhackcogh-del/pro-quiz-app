@@ -150,6 +150,7 @@ function resetAccountData(accountId) {
   for (const id of ['paste-input','edit-content','edit-index','delete-index','ai-chat-input-field','file-selector-input','prepared-word-input','chapter-word-input']) { const input=$('#'+id); if(input) input.value=''; }
   $('#editQuestion').value=''; $('#editOptions').replaceChildren(); $('#editCorrect').value=''; $('#editConfirmed').checked=false;
   $('#quiz-score-lbl').textContent='Điểm số: 0'; $('#quiz-progress-lbl').textContent=''; $('#practiceFeedback').textContent=''; $('#practiceNumber').textContent=''; $('#practiceBar').style.width='0%';
+  document.getElementById('admin-link')?.remove();
   $('#sideName').textContent='Chưa đăng nhập'; $('#sideEmail').textContent=''; $('#sideAvatar').textContent='G'; $('#account-button').textContent='Đăng nhập Google';
   $('#account-profile').hidden=true; $('#profile-name').textContent=''; $('#profile-email').textContent=''; $('#profile-expiry').textContent='';
   $('#import-preview').hidden = true;
@@ -176,6 +177,14 @@ function renderAccountAvatar(host,user,fallback='G') {
 }
 function renderAccount() {
   if (!authState) return;
+  const oldAdminLink = document.getElementById('admin-link');
+  if (oldAdminLink) oldAdminLink.remove();
+  const adminUser = authState.user?.id;
+  if (adminUser) fetch('/api/admin/status', {cache:'no-store'}).then(response=>response.ok?response.json():null).then(result=>{
+    if (!result?.isAdmin || authState.user?.id!==adminUser || document.getElementById('admin-link')) return;
+    const link=document.createElement('a');link.id='admin-link';link.href='/admin';link.className='btn';link.textContent='Trang quản trị';
+    document.querySelector('.side-bottom').prepend(link);
+  }).catch(()=>{});
   $('#sideName').textContent = authState.user?.name || 'Khách học tập';
   $('#sideEmail').textContent = authState.user?.email || 'Chưa đăng nhập';
   renderAccountAvatar($('#sideAvatar'),authState.user);

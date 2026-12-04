@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị · PRO QUIZ</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/admin.css"><script src="/admin.js" defer></script></head>
+<body><main><header><a href="/">← PRO QUIZ</a><span>Chỉ quản trị viên</span></header><h1>Quản lý người dùng</h1><p>Xóa tài khoản sẽ xóa vĩnh viễn dữ liệu học tập và phản hồi của tài khoản đó. Người dùng có thể đăng ký lại bằng Google.</p>
+<form id="search-form"><input id="search" type="search" maxlength="100" placeholder="Tìm tên hoặc email…" aria-label="Tìm người dùng"><button>Tìm kiếm</button></form>
+<div class="actions"><span id="selected">Đã chọn 0 tài khoản</span><button id="clear" type="button">Bỏ chọn</button><button id="preview" class="danger" disabled>Xóa đã chọn</button></div>
+<p id="status" role="status"></p><div class="table-wrap"><table><thead><tr><th>Chọn</th><th>Người dùng</th><th>Bộ đề</th><th>Câu hỏi</th><th>Quyền</th></tr></thead><tbody id="users"></tbody></table></div><div class="actions"><button id="previous">Trang trước</button><button id="next">Trang sau</button></div>
+<dialog id="confirm"><h2>Xóa các tài khoản đã chọn?</h2><p>Dữ liệu sẽ bị xóa vĩnh viễn. Hãy kiểm tra kỹ danh sách bên dưới.</p><ul id="summary"></ul><p>Bao gồm thư mục, bộ đề, câu hỏi, bài làm, lịch sử câu sai, hội thoại và phản hồi. Phiên đăng nhập sẽ bị thu hồi.</p><label>Nhập XÓA để xác nhận<input id="confirmation" autocomplete="off"></label><p id="delete-error" role="alert"></p><div class="actions"><button id="cancel">Hủy</button><button id="delete" class="danger" disabled>Xóa tài khoản và dữ liệu</button></div></dialog>
+</main></body></html>

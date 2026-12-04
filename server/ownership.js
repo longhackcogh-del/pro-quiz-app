@@ -29,4 +29,4 @@ async function requireAccount(req, res, next) {
   registeredUsers.set(user.id,fingerprint);
   scope.run(user.id, next);
 }
-module.exports = { ownerId, requireAccount };
+module.exports = { ownerId, requireAccount, forgetUser: id => registeredUsers.delete(id) };

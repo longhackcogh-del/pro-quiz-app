@@ -28,7 +28,8 @@ app.get('/healthz', async (_req,res) => {
   try { (await db.prepare('SELECT 1').get()); res.json({status:'ok'}); }
   catch { res.status(503).json({status:'unavailable'}); }
 });
-app.use(require('./google-auth').createGoogleAuth());
+const googleAuth = require('./google-auth').createGoogleAuth();
+app.use(googleAuth);
 app.use('/api', (req,res,next) => {
   if (['/ai/status','/integrations/pdf'].includes(req.path) || (req.method==='GET' && req.path==='/feedback')) return next();
   return requireAccount(req,res,next);
@@ -40,6 +41,7 @@ app.use('/vendor/katex',express.static(path.join(path.dirname(require.resolve('k
 app.get('/', (_req, res) => res.sendFile(path.join(publicDirectory, 'reference.html')));
 require('./feedback')(app,db);
 require('./quiz-ai/import-routes')(app,{upload,protectUpload,protectAI});
+require('./admin')(app, { db, googleAuth });
 function pdfChatbotUrl() {
   try {
     const url = new URL(process.env.CHATBOT_URL);

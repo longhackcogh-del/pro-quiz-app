@@ -88,6 +88,7 @@ function createGoogleAuth({ env = process.env, request = fetch, now = Date.now }
     res.clearCookie('quiz_session', options(0));
     res.status(204).end();
   });
+  router.revokeUser = id => { for (const [key, session] of sessions) if (session.user.id === id) sessions.delete(key); };
   return router;
 }
 
