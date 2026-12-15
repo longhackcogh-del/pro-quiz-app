@@ -151,6 +151,8 @@ function resetAccountData(accountId) {
   $('#editQuestion').value=''; $('#editOptions').replaceChildren(); $('#editCorrect').value=''; $('#editConfirmed').checked=false;
   $('#quiz-score-lbl').textContent='Điểm số: 0'; $('#quiz-progress-lbl').textContent=''; $('#practiceFeedback').textContent=''; $('#practiceNumber').textContent=''; $('#practiceBar').style.width='0%';
   document.getElementById('admin-link')?.remove();
+  document.getElementById('share-dialog')?.close();
+  document.getElementById('receive-share-dialog')?.close();
   $('#sideName').textContent='Chưa đăng nhập'; $('#sideEmail').textContent=''; $('#sideAvatar').textContent='G'; $('#account-button').textContent='Đăng nhập Google';
   $('#account-profile').hidden=true; $('#profile-name').textContent=''; $('#profile-email').textContent=''; $('#profile-expiry').textContent='';
   $('#import-preview').hidden = true;
@@ -215,6 +217,7 @@ async function loadAccount() {
       if (changed || !state.accountId) resetAccountData(authState.user?.id || null);
       renderAccount();
       if (changed && authState.user) await refreshHeader();
+      await openReceivedShare();
       clearTimeout(accountExpiryTimer);
       if (authState.expiresAt) accountExpiryTimer = setTimeout(() => loadAccount().catch(() => {}), Math.max(1000,new Date(authState.expiresAt).getTime()-Date.now()+250));
       if (previousUser && !authState.user && !accountBusy) toast('Phiên đăng nhập đã kết thúc. Dữ liệu cá nhân đã được ẩn.');

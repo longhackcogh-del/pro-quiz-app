@@ -107,4 +107,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS import_receipts (
   payload_hash TEXT NOT NULL, result TEXT,
   PRIMARY KEY(owner_id,request_id)
 );`);
+db.exec(`CREATE TABLE IF NOT EXISTS library_shares (
+  token TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN ('set','folder')), target_id INTEGER NOT NULL,
+  set_id INTEGER REFERENCES question_sets(id) ON DELETE CASCADE,
+  folder_id INTEGER REFERENCES question_folders(id) ON DELETE CASCADE,
+  set_ids TEXT NOT NULL, UNIQUE(owner_id,kind,target_id)
+);`);
 module.exports = db;

@@ -131,8 +131,15 @@ test('PostgreSQL: private accounts, import, sets, grading, wrong review, rollbac
  const secondSet=(await request(a,'/api/question-sets',{name:'Second bulk set'})).data;
  assert.equal((await request(a,'/api/question-sets/bulk',{setIds:[destination.id,secondSet.id],action:'move',folderId:bulkFolder.id})).data.count,2);
  assert.equal((await request(a,'/api/question-sets')).data.filter(set=>set.folderId===bulkFolder.id).length,2);
+ const shared=await request(a,'/api/shares?kind=folder&id='+bulkFolder.id,{});assert.equal(shared.status,201);
+ const publicShare=await(await fetch(base+'/api/shared/'+shared.data.token)).json();assert.equal(publicShare.sets.length,2);assert.equal(publicShare.questions.length,25);assert.equal('answerIndex' in publicShare.questions[0],false);
+ const copied=await Promise.all([request(b,'/api/shared/'+shared.data.token+'/copy',{}),request(b,'/api/shared/'+shared.data.token+'/copy',{})]);assert.ok(copied.every(result=>result.status===200));assert.equal(copied[0].data.count,66);assert.deepEqual(copied[0].data.setIds,copied[1].data.setIds);
+ const copiedQuestions=(await request(b,'/api/questions')).data;assert.equal(copiedQuestions.length,66);assert.deepEqual(copiedQuestions[0].options,['a','b','c','d']);assert.equal(copiedQuestions[0].answerIndex,0);
+ assert.equal((await request(b,'/api/shares?kind=folder&id='+bulkFolder.id)).status,404);
  assert.equal((await request(b,'/api/question-sets/bulk',{setIds:[destination.id,secondSet.id],action:'delete'})).status,404);
  const deletedSets=await request(a,'/api/question-sets/bulk',{setIds:[destination.id,secondSet.id],action:'delete',deleteQuestions:true});assert.equal(deletedSets.data.count,2);assert.equal(deletedSets.data.deletedQuestions,66);
+ assert.equal((await(await fetch(base+'/api/shared/'+shared.data.token)).json()).sets.length,0);
+ assert.equal((await request(b,'/api/questions')).data.length,66);
  assert.equal((await request(a,'/api/questions')).data.filter(q=>imported66.data.imported.some(item=>item.id===q.id)).length,0);
  assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM options WHERE question_id=?').get(imported66.data.imported[0].id)).count,0);
 

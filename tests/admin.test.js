@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 test('Admin permissions, preview, permanent deletion and isolation',async t=>{
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'quiz-admin-'));process.env.DATABASE_FILE=path.join(directory,'test.sqlite');process.env.ADMIN_GOOGLE_EMAILS='admin@example.com';
   const {loadAuthenticatedApp,authenticatedFetch}=require('./auth-client');const app=loadAuthenticatedApp(),db=require('../server/database');const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.on('listening',resolve));const base='http://127.0.0.1:'+server.address().port;
-  t.after(async()=>{app.locals.quizAIImports.dispose();await new Promise(resolve=>server.close(resolve));db.close();fs.rmSync(directory,{recursive:true,force:true});});
+  t.after(async()=>{app.locals.quizAIImports.dispose();await new Promise(resolve=>server.close(resolve));db.close();await fs.promises.rm(directory,{recursive:true,force:true,maxRetries:30,retryDelay:100});});
   const admin=await authenticatedFetch(base,'admin','admin@example.com'),victim=await authenticatedFetch(base,'victim','victim@example.com'),other=await authenticatedFetch(base,'other','other@example.com');
   for(const client of [admin,victim,other])await client(base+'/api/stats');
   const post=value=>({method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify(value)});

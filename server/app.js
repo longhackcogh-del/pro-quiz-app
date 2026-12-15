@@ -31,7 +31,7 @@ app.get('/healthz', async (_req,res) => {
 const googleAuth = require('./google-auth').createGoogleAuth();
 app.use(googleAuth);
 app.use('/api', (req,res,next) => {
-  if (['/ai/status','/integrations/pdf'].includes(req.path) || (req.method==='GET' && req.path==='/feedback')) return next();
+  if (['/ai/status','/integrations/pdf'].includes(req.path) || (req.method==='GET' && (req.path==='/feedback' || /^\/shared\/[A-Za-z0-9_-]{43}$/.test(req.path)))) return next();
   return requireAccount(req,res,next);
 });
 app.use(express.json({ limit: '10mb' }));
@@ -42,6 +42,7 @@ app.get('/', (_req, res) => res.sendFile(path.join(publicDirectory, 'reference.h
 require('./feedback')(app,db);
 require('./quiz-ai/import-routes')(app,{upload,protectUpload,protectAI});
 require('./admin')(app, { db, googleAuth });
+require('./sharing')(app, db);
 function pdfChatbotUrl() {
   try {
     const url = new URL(process.env.CHATBOT_URL);
