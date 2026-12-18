@@ -108,11 +108,13 @@ async function getStats() {
 
 async function getWrongAnswers() {
   const entries = (await db.prepare("SELECT w.question_id, w.selected_index, w.attempt_id, w.created_at FROM wrong_answers w JOIN attempts a ON a.id=w.attempt_id WHERE a.status='completed' AND a.owner_id=? ORDER BY w.id DESC").all(ownerId())).map(row=>({id:row.question_id,selectedIndex:row.selected_index,attemptId:row.attempt_id,wrongAt:row.created_at,attemptStatus:'completed'}));
-  const active = await db.prepare("SELECT id,question_order,answers,updated_at FROM attempts WHERE status='in_progress' AND owner_id=? ORDER BY updated_at DESC,id DESC").all(ownerId());
+  const activeRows=await db.prepare("SELECT id,question_order,answers,updated_at,NULL AS cleared_question_id FROM attempts WHERE status='in_progress' AND owner_id=? UNION ALL SELECT a.id,NULL,NULL,NULL,r.question_id FROM wrong_history_resets r JOIN attempts a ON a.id=r.attempt_id WHERE a.owner_id=? AND a.status='in_progress'").all(ownerId(),ownerId());
+  const active=activeRows.filter(row=>row.cleared_question_id===null);
+  const cleared=new Set(activeRows.filter(row=>row.cleared_question_id!==null).map(row=>row.id+':'+row.cleared_question_id));
   const pending=[];
   for (const attempt of active) {
     const answers=json(attempt.answers,{});
-    for (const id of json(attempt.question_order,[])) if (validAnswer(answers[id])) pending.push({id,selectedIndex:answers[id],attemptId:attempt.id,wrongAt:attempt.updated_at,attemptStatus:'in_progress'});
+    for (const id of json(attempt.question_order,[])) if (validAnswer(answers[id])&&!cleared.has(attempt.id+':'+id)) pending.push({id,selectedIndex:answers[id],attemptId:attempt.id,wrongAt:attempt.updated_at,attemptStatus:'in_progress'});
   }
   const questions=new Map((await getQuestions([...new Set([...entries,...pending].map(entry=>entry.id))])).map(question=>[question.id,question]));
   for (const entry of pending) {
@@ -416,6 +418,20 @@ app.get('/api/wrong-answers/export', async (_req, res) => {
 app.get('/api/wrong-answers', async (_req, res) => {
   res.json((await getWrongAnswers()));
 });
+app.delete('/api/wrong-answers',async(req,res)=>{
+  if(req.body?.confirm!==true)return res.status(400).json({error:'Cần xác nhận xóa toàn bộ lịch sử câu sai.'});
+  await db.transaction(async()=>{
+    await db.prepare("UPDATE attempts SET current_index=current_index WHERE owner_id=? AND status='in_progress'").run(ownerId());
+    const active=await db.prepare("SELECT id,question_order,answers FROM attempts WHERE owner_id=? AND status='in_progress'").all(ownerId());
+    const pairs=[];
+    for(const attempt of active){const answers=json(attempt.answers,{});for(const id of json(attempt.question_order,[]))if(validAnswer(answers[id]))pairs.push([attempt.id,id]);}
+    const existing=new Set((await getQuestions([...new Set(pairs.map(pair=>pair[1]))])).map(question=>question.id));
+    const markers=pairs.filter(pair=>existing.has(pair[1]));
+    for(let offset=0;offset<markers.length;offset+=500){const chunk=markers.slice(offset,offset+500);await db.prepare('INSERT INTO wrong_history_resets(attempt_id,question_id) VALUES '+chunk.map(()=>'(?,?)').join(',')+' ON CONFLICT(attempt_id,question_id) DO NOTHING').run(...chunk.flat());}
+    await db.prepare('DELETE FROM wrong_answers WHERE attempt_id IN (SELECT id FROM attempts WHERE owner_id=?)').run(ownerId());
+  });
+  res.json({ok:true});
+});
 
 app.post('/api/attempts', async (req, res) => {
   const requestedIds = Array.isArray(req.body.questionIds) ? req.body.questionIds.map(Number).filter(Number.isInteger) : null;
@@ -445,7 +461,7 @@ app.patch('/api/attempts/:id/answer', async (req,res) => {
   const questionId=Number(req.body.questionId);
   const selectedIndex=req.body.selectedIndex===null ? null : Number(req.body.selectedIndex);
   if (!Number.isSafeInteger(questionId) || (selectedIndex!==null && !validAnswer(selectedIndex)) || (req.body.feedbackOnly===true && selectedIndex===null)) return res.status(400).json({error:'Lựa chọn không hợp lệ.'});
-  const attempt=await db.prepare("SELECT a.*,q.answer_index AS feedback_answer,q.answer_status AS feedback_status FROM attempts a LEFT JOIN questions q ON q.id=? AND q.owner_id=a.owner_id WHERE a.id=? AND a.status='in_progress' AND a.owner_id=?").get(questionId,Number(req.params.id),ownerId());
+  const attempt=await db.prepare("SELECT a.*,q.answer_index AS feedback_answer,q.answer_status AS feedback_status,EXISTS(SELECT 1 FROM wrong_history_resets r WHERE r.attempt_id=a.id AND r.question_id=q.id) AS history_reset FROM attempts a LEFT JOIN questions q ON q.id=? AND q.owner_id=a.owner_id WHERE a.id=? AND a.status='in_progress' AND a.owner_id=?").get(questionId,Number(req.params.id),ownerId());
   if (!attempt) return res.status(404).json({error:'Bài luyện tập không tồn tại hoặc đã kết thúc.'});
   const order=json(attempt.question_order,[]);
   if (!order.includes(questionId)) return res.status(400).json({error:'Câu hỏi không thuộc bài luyện tập này.'});
@@ -453,7 +469,8 @@ app.patch('/api/attempts/:id/answer', async (req,res) => {
   const answers=json(attempt.answers,{});answers[questionId]=selectedIndex;
   const currentIndex=Math.max(0,Math.min(order.length-1,Math.trunc(Number(req.body.currentIndex)||0)));
   const encoded=JSON.stringify(answers);
-  const saved=await db.prepare("UPDATE attempts SET answers=?,current_index=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND owner_id=? AND status='in_progress' AND answers=? RETURNING updated_at").get(encoded,currentIndex,attempt.id,ownerId(),attempt.answers);
+  const saveAnswer=()=>db.prepare("UPDATE attempts SET answers=?,current_index=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND owner_id=? AND status='in_progress' AND answers=? RETURNING updated_at").get(encoded,currentIndex,attempt.id,ownerId(),attempt.answers);
+  const saved=attempt.history_reset?await db.transaction(async()=>{const result=await saveAnswer();if(result)await db.prepare('DELETE FROM wrong_history_resets WHERE attempt_id=? AND question_id=?').run(attempt.id,questionId);return result;}):await saveAnswer();
   if (!saved) return res.status(409).json({error:'Bài làm vừa thay đổi ở yêu cầu khác. Hãy tải lại và chọn lại đáp án.'});
   if (req.body.feedbackOnly===true) return res.json({id:attempt.id,status:'in_progress',currentIndex,total:order.length,updatedAt:saved.updated_at,feedback:{questionId,selectedIndex,answerIndex:attempt.feedback_answer,correct:selectedIndex===attempt.feedback_answer}});
   Object.assign(attempt,{answers:encoded,current_index:currentIndex,updated_at:saved.updated_at});
@@ -488,10 +505,13 @@ app.post('/api/attempts/:id/submit', async (req, res) => {
   const completed=await db.transaction(async () => {
   const saved=await db.prepare("UPDATE attempts SET status='completed',score=?,updated_at=CURRENT_TIMESTAMP,completed_at=CURRENT_TIMESTAMP WHERE id=? AND owner_id=? AND status='in_progress' AND answers=? RETURNING id").get(score,attempt.id,ownerId(),attempt.answers);
   if (!saved) return false;
-  for (let offset=0;offset<wrong.length;offset+=1000) {
-    const chunk=wrong.slice(offset,offset+1000);
+  const ignored=new Set((await db.prepare('SELECT question_id FROM wrong_history_resets WHERE attempt_id=?').all(attempt.id)).map(row=>row.question_id));
+  const newWrong=wrong.filter(item=>!ignored.has(item.questionId));
+  for (let offset=0;offset<newWrong.length;offset+=1000) {
+    const chunk=newWrong.slice(offset,offset+1000);
     await db.prepare('INSERT OR REPLACE INTO wrong_answers (attempt_id,question_id,selected_index) VALUES '+chunk.map(()=>'(?,?,?)').join(',')).run(...chunk.flatMap(item=>[attempt.id,item.questionId,item.selectedIndex]));
   }
+  await db.prepare('DELETE FROM wrong_history_resets WHERE attempt_id=?').run(attempt.id);
   return true;
   });
   if (!completed) return res.status(409).json({error:'Bài làm thay đổi trong lúc nộp. Hãy tải lại và nộp lại bài.'});

@@ -114,4 +114,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS library_shares (
   folder_id INTEGER REFERENCES question_folders(id) ON DELETE CASCADE,
   set_ids TEXT NOT NULL, UNIQUE(owner_id,kind,target_id)
 );`);
+db.exec(`CREATE TABLE IF NOT EXISTS wrong_history_resets (
+  attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  PRIMARY KEY(attempt_id,question_id)
+);`);
 module.exports = db;

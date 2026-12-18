@@ -315,26 +315,14 @@ async function deleteQuestionAt(index) {
   } catch (error) { showError(error); }
 }
 function handleDeleteAction() { const index = Number($('#delete-index').value); if (!Number.isInteger(index) || index < 1) return showError(new Error('Số thứ tự câu cần xóa không hợp lệ.')); deleteQuestionAt(index); }
-async function openWrongLogView() {
-  try {
-    const wrong = await api('/api/wrong-answers');
-    let previousAttempt = null;
-    $('#scroller-wrong-list').innerHTML = wrong.length ? wrong.map((question) => {
-      const divider = question.attemptId !== previousAttempt ? `<div class="turn-divider">▶ LƯỢT LÀM BÀI THỨ ${question.attemptId}${question.attemptStatus === 'in_progress' ? ' · ĐANG LÀM' : ''}</div>` : '';
-      previousAttempt = question.attemptId;
-      return `${divider}<article class="question-card data-row"><span class="tag warn">CẦN ÔN</span><p>${escapeHtml(question.prompt)}</p><div class="options">${question.options.map((option, index) => `<div class="option ${index === question.answerIndex ? 'correct' : ''}">${letter(index)}. ${escapeHtml(option)}</div>`).join('')}</div><p class="small muted">Đáp án đúng: ${letter(question.answerIndex)} · Bạn chọn: ${letter(question.selectedIndex)} · ${formatQuizDate(question.wrongAt)}</p></article>`;
-    }).join('') : '<div class="empty">Chưa có câu trả lời sai để ôn. Câu sai sẽ xuất hiện tại đây ngay sau khi bạn chọn đáp án, kể cả khi chưa nộp bài.</div>';
-    renderFormulaContent($('#scroller-wrong-list'));
-    setView('v-wrong');
-  } catch (error) { showError(error); }
-}
+async function openWrongLogView() { return openScopedWrongHistory(); }
 function formatQuizDate(value) {
   if(!value)return '—';
   const raw=String(value);const date=new Date(raw.includes('T')?raw:raw.replace(' ','T')+'Z');
   return Number.isNaN(date.getTime())?'—':date.toLocaleString('vi-VN');
 }
 function exportDataToTxt() { window.location.href = '/api/questions/export'; }
-function exportWrongLogToTxt() { window.location.href = '/api/wrong-answers/export'; }
+function exportWrongLogToTxt() { exportScopedWrongHistory(); }
 async function startQuizSession(questionIds = null) {
   if (state.practiceLoading||state.answerPending||state.submitting||state.navigationPending) return;
   if(state.view==='v-quiz' && !questionIds)return openPracticePicker();
@@ -497,10 +485,8 @@ async function finishQuiz() {
     const result=await api('/api/attempts/'+attemptId+'/submit',{method:'POST',signal:AbortSignal.timeout(30000)});
     if(practiceRun!==run || state.attempt?.id!==attemptId || state.view!=='v-quiz')return;
     state.attempt=result;
-    const wrong=result.questions.filter(q=>q.selectedIndex!==q.answerIndex);
     $('#result-score-summary').textContent=`Kết quả: ${result.score}/${result.total} câu chính xác`;
-    $('#btn-retest-incorrect-only').style.display=wrong.length?'inline-flex':'none';
-    $('#btn-retest-incorrect-only').textContent=`Ôn tập nhanh ${wrong.length} câu làm sai`;
+    updateWrongResultActions();
     state.busy=false;setView('v-result');await refreshHeader();
   } catch(error) {
     if(practiceRun===run && state.attempt?.id===attemptId){state.busy=false;if(state.view==='v-quiz')renderActiveQuestion();showError(error);}
@@ -508,8 +494,10 @@ async function finishQuiz() {
 }
 
 async function retestIncorrectOnly() {
-  try { state.attempt = await api(`/api/attempts/${state.attempt.id}/retry-wrong`, { method: 'POST' }); state.busy = false; await showQuiz(); }
+  if(wrongReviewBusy||!state.attempt)return;wrongReviewBusy=true;$('#btn-retest-incorrect-only').disabled=true;
+  try { const scope=wrongScopeFor(state.attempt);state.attempt = await api(`/api/attempts/${state.attempt.id}/retry-wrong`, { method: 'POST' });rememberWrongScope(state.attempt,scope); state.busy = false; await showQuiz(); }
   catch (error) { showError(error); }
+  finally{wrongReviewBusy=false;$('#btn-retest-incorrect-only').disabled=false;}
 }
 function appendMessageToChatWindow(sender, content) {
   const bubble = document.createElement('div');

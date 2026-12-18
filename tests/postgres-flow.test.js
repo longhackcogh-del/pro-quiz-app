@@ -142,6 +142,15 @@ test('PostgreSQL: private accounts, import, sets, grading, wrong review, rollbac
  assert.equal((await request(b,'/api/questions')).data.length,66);
  assert.equal((await request(a,'/api/questions')).data.filter(q=>imported66.data.imported.some(item=>item.id===q.id)).length,0);
  assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM options WHERE question_id=?').get(imported66.data.imported[0].id)).count,0);
+ const resetActive=(await request(a,'/api/attempts',{questionIds:[q.id]})).data;
+ await request(a,'/api/attempts/'+resetActive.id+'/answer',{feedbackOnly:true,questionId:q.id,selectedIndex:0,currentIndex:0},'PATCH');
+ const otherWrong=(await request(b,'/api/attempts',{questionIds:[copiedQuestions[0].id]})).data;
+ await request(b,'/api/attempts/'+otherWrong.id+'/answer',{feedbackOnly:true,questionId:copiedQuestions[0].id,selectedIndex:1,currentIndex:0},'PATCH');
+ assert.equal((await request(a,'/api/wrong-answers',{confirm:true},'DELETE')).status,200);
+ assert.equal((await request(a,'/api/wrong-answers')).data.length,0);assert.equal((await request(b,'/api/wrong-answers')).data.length,1);
+ const afterReset=await request(a,'/api/attempts/'+resetActive.id+'/submit',{});assert.equal(afterReset.data.score,0);assert.equal((await request(a,'/api/wrong-answers')).data.length,0);
+ const afterResetNew=(await request(a,'/api/attempts',{questionIds:[q.id]})).data;
+ await request(a,'/api/attempts/'+afterResetNew.id+'/answer',{feedbackOnly:true,questionId:q.id,selectedIndex:0,currentIndex:0},'PATCH');assert.equal((await request(a,'/api/wrong-answers')).data.length,1);
 
 
 });

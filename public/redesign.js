@@ -33,14 +33,7 @@ async function createNewPractice() {
   return openPracticePicker();
 }
 async function practiceAllWrong() {
-  try {
-    const wrong = await api('/api/wrong-answers');
-    const questionIds = [...new Set(wrong.filter(question => question.answerStatus === 'confirmed').map(question => question.id))];
-    if (!questionIds.length) throw new Error('Chưa có câu sai đã xác nhận để ôn.');
-    state.attempt = await api('/api/attempts', post({questionIds}));
-    state.busy = false;
-    await showQuiz();
-  } catch (error) { showError(error); }
+  return startScopedWrongReview();
 }
 async function resumeAttempt(id) {
   if (state.busy) return;
@@ -48,9 +41,8 @@ async function resumeAttempt(id) {
     state.attempt = await api(`/api/attempts/${id}`);
     if (state.attempt.status === 'in_progress') await showQuiz();
     else {
-      const wrong = state.attempt.questions.filter(question => question.selectedIndex !== question.answerIndex);
       $('#result-score-summary').textContent = `Kết quả: ${state.attempt.score}/${state.attempt.total} câu chính xác`;
-      $('#btn-retest-incorrect-only').style.display = wrong.length ? '' : 'none';
+      updateWrongResultActions();
       setView('v-result');
     }
   } catch (error) { showError(error); }
@@ -126,6 +118,7 @@ function resetAccountData(accountId) {
   if(typeof resetSmartImport==='function')resetSmartImport();
   resetPracticeInteraction();
   resetPracticePicker();
+  resetWrongReview();
   resetAppDialog();
   state.practiceLoading=null;
   state.importSetId=null;state.importFolderId=null;
