@@ -1,8 +1,8 @@
 (() => {
   const storageKey = 'pro-quiz-study-audio';
   const tracks = [
-    { id: 'rain', name: 'Mưa rơi', file: 'focus-mua-roi-15s', level: 35 },
-    { id: 'cafe', name: 'Quán cà phê', file: 'focus-quan-cafe-15s', level: 0 },
+    { id: 'rain', name: 'Mưa & sấm xa', file: 'focus-mua-sam-xa-60s', level: 35 },
+    { id: 'wind', name: 'Gió đồng cỏ', file: 'focus-gio-dong-co-60s', level: 0 },
     { id: 'brown', name: 'Brown noise', file: 'focus-brown-noise-15s', level: 8 },
     { id: 'lofi', name: 'Lo-fi study pad', file: 'focus-lofi-study-pad-15s', level: 0 },
     { id: 'piano', name: 'Piano chill', file: 'focus-piano-chill-15s', level: 25 }
@@ -11,12 +11,10 @@
   const toggle = document.querySelector('#study-audio-toggle');
   const playButton = document.querySelector('#study-audio-play');
   const status = document.querySelector('#study-audio-status');
-  const masterInput = document.querySelector('#study-audio-master');
   const buffers = new Map();
   const loading = new Map();
   const sources = new Map();
-  let context, masterGain, suspendTimer;
-  let volume = 45;
+  let context, suspendTimer;
   let wanted = false;
   let version = 0;
   let pending = false;
@@ -26,7 +24,9 @@
   }
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (validVolume(saved?.volume)) volume = saved.volume;
+    if (validVolume(saved?.levels?.cafe) && !validVolume(saved?.levels?.wind)) {
+      saved.levels.wind = saved.levels.cafe;
+    }
     for (const track of tracks) {
       if (validVolume(saved?.levels?.[track.id])) track.level = saved.levels[track.id];
     }
@@ -35,7 +35,6 @@
   function save() {
     try {
       localStorage.setItem(storageKey, JSON.stringify({
-        volume,
         levels: Object.fromEntries(tracks.map(track => [track.id, track.level]))
       }));
     } catch {}
@@ -47,8 +46,6 @@
       document.querySelector('#study-value-' + track.id).value = track.level + '%';
       document.querySelector('#study-toggle-' + track.id).setAttribute('aria-pressed', String(track.level > 0));
     }
-    masterInput.value = volume;
-    document.querySelector('#study-audio-master-value').value = volume + '%';
     toggle.setAttribute('aria-pressed', String(wanted));
     playButton.textContent = wanted ? (pending ? '■ Dừng tải' : 'Ⅱ Tạm dừng') : '▶ Phát nhạc';
   }
@@ -60,11 +57,10 @@
 
   function updateVolumes() {
     if (!context) return;
-    const total = Math.max(100, tracks.reduce((sum, track) => sum + track.level, 0));
-    setGain(masterGain.gain, volume / 100 * 0.8);
     for (const track of tracks) {
       const source = sources.get(track.id);
-      if (source) setGain(source.gain.gain, track.level / total);
+      // Fixed headroom keeps each slider independent when other layers change.
+      if (source) setGain(source.gain.gain, track.level / 100 * 0.36);
     }
   }
 
@@ -89,9 +85,10 @@
     renderControls();
   }
 
-  // Blend the end into the beginning once, then let Web Audio loop without timers.
+  // A long equal-power overlap avoids a volume dip when unrelated audio meets.
+  // The final sample follows the sample immediately before the new loop start.
   function loopBuffer(original) {
-    const fade = Math.min(Math.round(original.sampleRate * 0.2), Math.floor(original.length / 4));
+    const fade = Math.min(Math.round(original.sampleRate * 2), Math.floor(original.length / 4));
     const length = original.length - fade;
     const result = context.createBuffer(original.numberOfChannels, length, original.sampleRate);
     for (let channel = 0; channel < original.numberOfChannels; channel++) {
@@ -100,7 +97,8 @@
       output.set(input.subarray(fade));
       for (let i = 0; i < fade; i++) {
         const blend = i / (fade - 1);
-        output[length - fade + i] = input[original.length - fade + i] * (1 - blend) + input[i] * blend;
+        const angle = blend * Math.PI / 2;
+        output[length - fade + i] = input[original.length - fade + i] * Math.cos(angle) + input[i] * Math.sin(angle);
       }
     }
     return result;
@@ -140,9 +138,6 @@
       if (!Audio) throw new Error('Trình duyệt này chưa hỗ trợ phát nhạc mix.');
       if (!context) {
         context = new Audio();
-        masterGain = context.createGain();
-        masterGain.gain.value = 0;
-        masterGain.connect(context.destination);
       }
       clearTimeout(suspendTimer);
       await context.resume();
@@ -159,7 +154,7 @@
         source.loop = true;
         gain.gain.value = 0;
         source.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(context.destination);
         source.onended = () => { source.disconnect(); gain.disconnect(); };
         sources.set(track.id, { source, gain });
         source.start();
@@ -207,19 +202,13 @@
     document.querySelector('#study-track-' + track.id).addEventListener('input', event => changeLevel(track, Number(event.target.value)));
     document.querySelector('#study-toggle-' + track.id).addEventListener('click', () => changeLevel(track, track.level > 0 ? 0 : 30));
   }
-  masterInput.addEventListener('input', () => {
-    volume = Number(masterInput.value);
-    save();
-    renderControls();
-    updateVolumes();
-  });
   playButton.addEventListener('click', () => {
     if (wanted) return pause();
     wanted = true;
     applyPlayback();
   });
   document.querySelector('#study-audio-mix').addEventListener('click', () => {
-    const preset = { rain: 35, cafe: 0, brown: 8, lofi: 0, piano: 25 };
+    const preset = { rain: 35, wind: 20, brown: 0, lofi: 0, piano: 15 };
     for (const track of tracks) track.level = preset[track.id];
     save();
     wanted = true;
