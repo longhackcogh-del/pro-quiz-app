@@ -1,0 +1,70 @@
+#study-audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#study-audio-toggle svg { width: 18px; height: 18px; }
+#study-audio-toggle[aria-pressed="true"] { background: var(--accent-soft); }
+#study-audio-panel {
+  position: fixed;
+  z-index: 220;
+  top: 84px;
+  right: 24px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1.5px solid var(--btn-stroke);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 0 var(--btn-edge), 0 18px 50px #10091d45;
+  animation: study-audio-in 220ms ease-out;
+}
+#study-audio-panel[hidden] { display: none; }
+.study-audio-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.study-audio-heading h2 { font-size: 17px; margin: 0 0 4px; }
+.study-audio-heading p { font-size: 12px; color: var(--muted); margin: 0; }
+#study-audio-close { min-width: 36px; min-height: 36px; padding: 4px 10px; font-size: 22px; }
+.study-audio-actions { display: flex; gap: 8px; margin: 12px 0 8px; }
+.study-audio-actions .btn { flex: 1; min-height: 44px; padding: 9px; font-size: 13px; }
+.study-audio-status { color: var(--muted); font-size: 12px; min-height: 20px; margin: 8px 0; line-height: 1.5; }
+.study-audio-track { padding: 6px 0; border-top: 1px solid var(--line); }
+.study-audio-track-head { display: flex; align-items: center; gap: 8px; }
+.study-audio-track button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-height: 30px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.study-audio-track button[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.study-audio-indicator { width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; }
+[aria-pressed="true"] .study-audio-indicator { border-color: var(--cyan); background: var(--cyan); }
+#study-audio-panel output { min-width: 40px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#study-audio-panel input[type="range"] { width: 100%; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--cyan); cursor: pointer; }
+#study-audio-panel :is(button, input):focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 7px; }
+.study-audio-master { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+.study-audio-master label { flex: 1; font-size: 13px; font-weight: 700; }
+.study-audio-equalizer { display: inline-flex; align-items: center; gap: 2px; height: 16px; }
+.study-audio-equalizer i { width: 3px; height: 5px; background: currentColor; border-radius: 2px; }
+#study-audio-toggle[aria-pressed="true"] .study-audio-equalizer i { animation: study-audio-wave 850ms ease-in-out infinite alternate; }
+.study-audio-equalizer i:nth-child(2) { animation-delay: -280ms !important; }
+.study-audio-equalizer i:nth-child(3) { animation-delay: -560ms !important; }
+@keyframes study-audio-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes study-audio-wave { to { height: 15px; } }
+@media (max-width: 520px) {
+  #study-audio-panel { top: 12px; right: 12px; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #study-audio-panel, #study-audio-toggle .study-audio-equalizer i { animation: none !important; }
+}

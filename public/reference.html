@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/sakuga-motion.css">
 <link rel="stylesheet" href="/sharing.css">
 <link rel="stylesheet" href="/wrong-review.css">
+<link rel="stylesheet" href="/study-audio.css">
 </head>
 <body>
 <div class="app">
@@ -30,7 +31,7 @@
  <div class="side-bottom"><div class="user-mini"><div class="avatar" id="sideAvatar">G</div><div><b id="sideName">Khách học tập</b><div class="small muted" id="sideEmail">Chưa đăng nhập</div></div></div></div>
 </aside>
 <main class="main">
- <div class="topbar"><div class="crumb">FIT / <b id="view-title">Tổng quan</b></div><div class="top-actions"><div class="theme-picker"><span data-mode="pastel" aria-hidden="true">Pastel</span><sakuga-toggle class="theme-sakuga" id="theme-switch" label="Giao diện Focus"></sakuga-toggle><span data-mode="focus" aria-hidden="true">Focus</span></div><span class="pill" id="badge-question-count">Đang tải…</span><div id="sound-settings"><button class="btn ghost" id="sound-toggle" type="button" aria-controls="sound-panel" aria-expanded="false" aria-label="Điều chỉnh âm lượng">🔊</button><div id="sound-panel" hidden><div class="sound-panel-head"><strong>Âm lượng</strong><button type="button" class="btn" id="volume-mute">Tắt tiếng</button></div><sakuga-slider id="volume-slider" value="65" label="Âm lượng hiệu ứng" min="0" max="100" step="1"></sakuga-slider></div></div><button class="btn ghost" id="account-button" onclick="openLogin()">Đăng nhập Google</button><button class="btn primary" onclick="navigateTo('v-quiz')">▶ Bắt đầu học</button></div></div>
+ <div class="topbar"><div class="crumb">FIT / <b id="view-title">Tổng quan</b></div><div class="top-actions"><div class="theme-picker"><span data-mode="pastel" aria-hidden="true">Pastel</span><sakuga-toggle class="theme-sakuga" id="theme-switch" label="Giao diện Focus"></sakuga-toggle><span data-mode="focus" aria-hidden="true">Focus</span></div><button class="btn ghost" id="study-audio-toggle" type="button" aria-controls="study-audio-panel" aria-expanded="false" aria-pressed="false" aria-label="Mở nhạc tập trung"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg><span>Nhạc học</span><span class="study-audio-equalizer" aria-hidden="true"><i></i><i></i><i></i></span></button><span class="pill" id="badge-question-count">Đang tải…</span><div id="sound-settings"><button class="btn ghost" id="sound-toggle" type="button" aria-controls="sound-panel" aria-expanded="false" aria-label="Điều chỉnh âm lượng">🔊</button><div id="sound-panel" hidden><div class="sound-panel-head"><strong>Âm lượng</strong><button type="button" class="btn" id="volume-mute">Tắt tiếng</button></div><sakuga-slider id="volume-slider" value="65" label="Âm lượng hiệu ứng" min="0" max="100" step="1"></sakuga-slider></div></div><button class="btn ghost" id="account-button" onclick="openLogin()">Đăng nhập Google</button><button class="btn primary" onclick="navigateTo('v-quiz')">▶ Bắt đầu học</button></div></div>
 
  <section class="view-content page active" id="v-menu">
   <header class="home-heading"><p class="eyebrow">KHÔNG GIAN HỌC TẬP CỦA BẠN</p><h1><span data-theme-copy="focus">Học sâu hơn. Tiến xa hơn.</span><span data-theme-copy="pastel">Một chút mỗi ngày, giỏi hơn mỗi ngày.</span></h1><p>Mỗi câu hỏi là một bước tiến. Học theo nhịp của riêng bạn.</p></header>
@@ -267,11 +268,19 @@ D. Hải Phòng
 
 
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<section id="study-audio-panel" role="dialog" aria-label="Nhạc tập trung" hidden>
+ <div class="study-audio-heading"><div><h2>Nhạc tập trung</h2><p>Phối âm thanh cho góc học của bạn</p></div><button class="btn ghost" id="study-audio-close" type="button" aria-label="Đóng bảng nhạc">×</button></div>
+ <div class="study-audio-actions"><button class="btn primary" id="study-audio-play" type="button">▶ Phát nhạc</button><button class="btn" id="study-audio-mix" type="button">✦ Mix dễ chịu</button></div>
+ <p id="study-audio-status" class="study-audio-status" role="status">Chọn âm thanh và nhấn phát, hoặc dùng bản mix sẵn.</p>
+ <div id="study-audio-tracks"></div>
+ <div class="study-audio-master"><div class="study-audio-track-head"><label for="study-audio-master">Âm lượng tổng</label><output id="study-audio-master-value" for="study-audio-master"></output></div><input id="study-audio-master" type="range" min="0" max="100" step="1" value="45"></div>
+</section>
 <script src="/vendor/katex/katex.min.js" defer></script>
 <script src="/vendor/katex/contrib/mhchem.min.js" defer></script>
 <script src="/vendor/katex/contrib/auto-render.min.js" defer></script>
 <script src="/math-content.js" defer></script>
 <script src="/sounds.js" defer></script>
+<script src="/study-audio.js" defer></script>
 <script src="/app-dialog.js" defer></script>
 <script src="/reference-app.js" defer></script>
 <script src="/question-bank.js" defer></script>
