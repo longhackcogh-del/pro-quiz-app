@@ -14,31 +14,54 @@ A personal study platform: import learning documents, organize question sets, pr
 2. Create a question set; upload TXT, DOCX or a text-based PDF, or paste questions.
 3. Review extracted questions and answer evidence. Optionally request AI suggestions for unresolved questions.
 4. Edit and confirm eligible answers individually or in bulk, then save or practice immediately.
-5. Resume unfinished sessions and review incorrect answers.
+5. Resume unfinished sessions and review incorrect answers by folder or question set.
+6. Share a set or folder by link. Recipients confirm the import into their own library before practicing.
 
 Standard import remains available independently of smart import. AI suggestions are never automatically confirmed.
 
 ## Screenshots
 
-Captured from the current application on December 4, 2026 using an isolated local database, synthetic accounts and sample data. The screenshots show the implemented UI, not design mockups or production user statistics.
+Captured from the running application on December 20, 2026 using an isolated local SQLite database, a synthetic account and sample questions. Desktop captures use a 1440 × 1000 viewport; mobile captures use 390 × 844. The sample data is created through the application's APIs. Google identity is simulated locally for this capture session.
 
 ### Study Focus
 
-A dark navy and mint workspace with a study-desk illustration, dashboard statistics, folders and recent question sets.
+A dark purple workspace with an illustrated study banner, dashboard statistics, folders and recent question sets.
 
 ![Study Focus dashboard](docs/screenshots/study-focus-dashboard.png)
 
 ### Pastel
 
-A light cream and lavender workspace with a rabbit illustration. The theme switch preserves the same question library and practice progress without reloading the page.
+A light lavender workspace with the same study illustration and library. The Pastel/Focus switch updates the theme without reloading the page.
 
 ![Pastel dashboard](docs/screenshots/pastel-dashboard.png)
 
 ### Question library
 
-The current library includes folders and question-set cards, selection controls and actions for organizing study material.
+Organize subjects into folders, open the sets inside each folder, and select sets to move or delete. Sets and folders can be shared by link.
 
 ![Current question library](docs/screenshots/question-bank.png)
+
+<details>
+<summary>Inside a folder and sharing by link</summary>
+
+![Question sets inside a folder](docs/screenshots/folder-library.png)
+
+![Folder sharing dialog](docs/screenshots/folder-sharing.png)
+
+</details>
+
+### Practice and incorrect-answer review
+
+Answer feedback appears in the current question. Continue using the next-question button or Enter. Incorrect-answer history can be filtered by folder and set, with a separate action to reset the history.
+
+![Practice with saved answer feedback](docs/screenshots/practice-feedback.png)
+
+<details>
+<summary>Incorrect-answer history with folder and set filters</summary>
+
+![Scoped incorrect-answer history](docs/screenshots/wrong-answer-history.png)
+
+</details>
 
 ### Mobile layouts
 
@@ -52,10 +75,13 @@ The current library includes folders and question-set cards, selection controls 
 | --- | --- |
 | Accounts | Google OAuth authorization-code flow with PKCE, server-side sessions and account-scoped data |
 | Library | Named folders and question sets, bulk selection, moving questions and practice across selected sets |
+| Sharing | Revocable links for sets and folders; recipients confirm independent copies in their own library |
 | Documents | TXT/DOCX/text-based PDF import, editable preview, original text retained for comparison |
 | Smart import | Source-answer evidence, optional AI cleanup/inference, bounded batches, partial results and bulk confirmation |
-| Practice | Scoring, saved progress, results and incorrect-answer history |
-| UI | Pastel/Study Focus themes, responsive layouts, optional sounds and floating AI chat |
+| Practice | Scoring, saved progress, Enter to continue, and repeat practice for remaining mistakes or the full scope |
+| Incorrect answers | History grouped by set, folder/set filters, scoped TXT export and account-scoped reset |
+| UI | Pastel/Focus themes, Sakuga interactions, responsive layouts, optional sounds and floating Mochi AI chat |
+| Administration | Restricted Google administrator accounts, deletion previews and confirmed removal of selected users and their data |
 | Formulas | KaTeX and mhchem for supported LaTeX text, without model calls |
 
 ## Engineering decisions
@@ -108,7 +134,7 @@ npm test
 node --test --test-concurrency=1 tests/*.test.js
 ```
 
-The latest code-release CI run passed **166 tests, zero failures and zero skips**: [run 46467989127](https://github.com/longhackcogh-del/pro-quiz-app/actions/runs/46467989127). This records a specific run, not a guarantee for every document or environment.
+The code release `442fc41`, which introduced scoped incorrect-answer review and history reset, passed [CI run 50320068124](https://github.com/longhackcogh-del/pro-quiz-app/actions/runs/50320068124). The CI badge above reports the current main-branch status.
 
 Tests cover account isolation, API security, imports, practice, answer resolution, partial failures and browser interactions. Synthetic large-document cases include 300, 501 and 1,000 questions; these are correctness tests, not production load benchmarks.
 
@@ -123,6 +149,8 @@ server/google-auth.js      Identity and server-side sessions
 server/ownership.js        Account ownership checks
 server/question-sets.js    Question-set management
 server/question-folders.js Folder management
+server/sharing.js          Shared links and confirmed private copies
+server/admin.js            Restricted administrator operations
 server/database*.js        Database selection and drivers
 server/schema-postgres.sql PostgreSQL schema
 server/parser.js           Standard question parser
